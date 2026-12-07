@@ -30,18 +30,19 @@ h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01e
 .search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
 .wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100svh - 82px)}
 nav{border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;align-self:start;max-height:100svh;overflow:auto}
-nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500;font-size:15px}
+nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 10px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500;font-size:15px}
 nav a:hover{background:var(--card)}
 nav a[aria-current=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
 nav a .pc{margin-left:auto;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgb(0 0 0 / .15)}
 nav .gl{font-size:13px;color:var(--mut);margin:14px 10px 4px}
 main{padding:24px max(3vw,16px) 60px}
+main>*{max-width:1900px}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .4s}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;align-items:start}
 .grp{border-radius:16px;padding:16px;background:var(--gbg);color:var(--gfg)}
 .grp h2{font-size:26px;margin-bottom:12px}
 .pole{display:block;width:100%;text-align:left;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;margin-top:10px;box-shadow:0 1px 0 rgb(0 0 0 / .08)}
@@ -54,7 +55,7 @@ main{padding:24px max(3vw,16px) 60px}
 .ph .chip{margin-bottom:8px}
 .pstat{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin-bottom:22px;max-width:520px}
 .pstat .bar{flex:1}
-.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .role{background:var(--card);border-radius:14px;padding:18px;border-top:6px solid var(--gbg)}
 .role.core{border-top-color:var(--ink)}
 .role h3{font-size:24px}
@@ -77,8 +78,10 @@ li.done span{text-decoration:line-through;color:var(--mut)}
 .mem{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mut);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .ext{font-size:13px;margin-top:6px}
 .note{color:var(--mut);font-size:13px;margin-top:28px}
-.back{display:none}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px max(3vw,16px)}nav .gl{display:none}nav a{flex:none;white-space:nowrap}nav a .pc{margin-left:4px}.search{flex-basis:100%;margin-left:0}}
+.back{display:none;align-items:center;gap:6px;min-height:44px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;margin:-8px 0 4px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;min-height:0}nav{position:sticky;top:0;z-index:5;background:var(--bg);max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(3vw,16px);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}nav::-webkit-scrollbar{display:none}.back{display:inline-flex}.top{padding-block:14px}nav .gl{display:none}nav a{flex:none;white-space:nowrap}nav a .pc{margin-left:4px}.search{flex-basis:100%;margin-left:0}}
+@media(max-width:600px){.glob{flex-basis:100%}.glob .bar{flex:1;width:auto}.ph h2{font-size:clamp(32px,10vw,44px)}.role{padding:14px}.grp{padding:12px}.add button{padding:0 12px}main{padding-top:18px}}
+@media(min-width:1800px){.top h1{font-size:44px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -208,7 +211,7 @@ function roleHTML(r,G,q){const s=st(r.id);const list=(arr,pre)=>arr.length?`<ul>
  ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
  <div class="mem">Membres : à attribuer</div></article>`}
 function poleView(p){const G=GROUPS[p.g];const pc=prog(p.roles);
- return `<div style="--gbg:${G.bg};--gfg:${G.fg}"><div class="ph"><h2>${esc(p.name)}</h2><span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span></div>
+ return `<div style="--gbg:${G.bg};--gfg:${G.fg}"><a class="back" href="#vue">← Tous les pôles</a><div class="ph"><h2>${esc(p.name)}</h2><span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span></div>
  <div class="pstat"><span>${p.roles.length} rôles</span><div class="bar"><i style="width:${pc}%"></i></div><b>${pc} %</b></div>
  <div class="roles">${p.roles.map(r=>roleHTML(r,G)).join("")}</div></div>`}
 function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,...r.avant,...r.pendant,...st(r.id).todos.map(x=>x.t)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
@@ -219,6 +222,7 @@ function render(){const p=view();const q=qi.value.trim();
  document.getElementById("nav").innerHTML=navHTML();
  const m=document.getElementById("main");const f=document.activeElement&&document.activeElement.id;
  m.innerHTML=q?searchView(q):p?poleView(p):overview();
+ const act=document.querySelector('nav a[aria-current=true]');const nv=document.getElementById("nav");if(act&&nv.scrollWidth>nv.clientWidth+4)nv.scrollLeft=act.offsetLeft-nv.clientWidth/2+act.offsetWidth/2;
  if(f&&f.startsWith("add-")){const el=document.getElementById(f);if(el)el.focus()}
  const ln=document.getElementById("local-note");if(ln&&shared)ln.textContent="Les cases cochées et les to-do sont partagées avec tous ceux qui ouvrent cette page.";const g=prog(POLES.flatMap(p=>p.roles));document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %"}
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.r)return;const s=st(t.dataset.r);
