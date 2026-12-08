@@ -47,7 +47,7 @@ main>*{max-width:1900px}
 .grp h2{font-size:26px;margin-bottom:12px}
 .pole{display:block;width:100%;text-align:left;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;margin-top:10px;box-shadow:0 1px 0 rgb(0 0 0 / .08)}
 .pole:hover{outline:2px solid var(--gfg)}
-.pole:focus-visible,nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pole:focus-visible,.bub:focus-visible,nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pole h3{font-size:24px}
 .pole .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin:4px 0 8px}
 .ph{display:flex;flex-wrap:wrap;align-items:end;gap:10px 20px;margin-bottom:6px}
@@ -63,6 +63,25 @@ main>*{max-width:1900px}
 .role.core .add input{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,var(--ink))}
 .role.core .add button{background:var(--gbg);color:var(--gfg)}
 .role.core .del:hover{background:color-mix(in srgb,var(--bg) 15%,var(--ink))}
+.bubs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bubs.big{margin:8px 0 2px}
+.bub{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
+.bub::after{content:"";position:absolute;inset:-7px}
+.bubs.big .bub{width:36px;height:36px;font-size:13px}
+.bub:hover{transform:translateY(-1px)}
+.nobody{font-size:13px;color:var(--mut);font-style:italic}
+#pop{position:fixed;z-index:20;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:14px;display:grid;gap:2px}
+#pop[hidden]{display:none}
+#pop b{font-size:16px}
+#pop span{opacity:.8}
+.core{display:grid;gap:2px;background:var(--card);border-radius:14px;padding:6px 16px;margin-bottom:22px;border-left:6px solid var(--gbg)}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;min-height:48px}
+.crow+.crow{border-top:1px solid var(--line)}
+.cname{font-family:Anton,Impact,sans-serif;font-size:19px;min-width:9em}
+.cextra{font-size:14px;color:var(--mut);flex:1 1 260px}
+.pole .pr{display:flex;align-items:center;gap:6px}
+.pole .bub{width:24px;height:24px;font-size:10px}
+.pole .nobody{font-size:12px}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gbg);color:var(--gfg);margin-bottom:8px}
 .core-roles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:8px}
 .sec2{font-size:14px;font-weight:700;color:var(--mut);margin:6px 0 10px}
@@ -105,6 +124,9 @@ li.done span{text-decoration:line-through;color:var(--mut)}
 <div class="wrap">
   <nav id="nav" aria-label="Pôles"></nav>
   <main id="main"></main>
+</div>
+<div id="pop" role="dialog" hidden></div>
+<div hidden>
 </div>
 <script>
 {
@@ -191,6 +213,67 @@ const RAW=[
 ["Subventions","fin",[[BUD],[]],[],[
  ["Requin","",["Trouver des subventions pour le Speed Festival","Créer le dossier de subvention du Speed Festival"],[]]]]
 ];
+// ===== MEMBRES (à compléter) =====
+// ini = initiales affichées dans la bulle, nom = nom affiché au clic
+const MEMBRES={
+  ad:{ini:"AD",nom:"Adrien"},
+  at:{ini:"AT",nom:"Antoine"},
+  an:{ini:"AN",nom:"Antonin"},
+  ba:{ini:"BA",nom:"Baptiste"},
+  cl:{ini:"CL",nom:"Clémence"},
+  co:{ini:"CO",nom:"Corentin"},
+  el:{ini:"EL",nom:"Elise"},
+  et:{ini:"ET",nom:"Etienne"},
+  hu:{ini:"HU",nom:"Hugo"},
+  ke:{ini:"KE",nom:"Kev"},
+  la:{ini:"LA",nom:"Landry"},
+  ma:{ini:"MA",nom:"Mathieu"},
+  na:{ini:"NA",nom:"Nathan"},
+  pv:{ini:"PV",nom:"PV"},
+  ro:{ini:"RO",nom:"Romain"},
+  rm:{ini:"RM",nom:"Roméo"},
+  sa:{ini:"SA",nom:"Sacha"},
+  se:{ini:"SE",nom:"Seb"},
+  th:{ini:"TH",nom:"TH"},
+  to:{ini:"TO",nom:"Thomas"},
+  tr:{ini:"TR",nom:"Tristan"}
+};
+// Qui est sur quel rôle : identifiants de MEMBRES. EXEMPLE PROVISOIRE, à remplacer.
+const AFFECTATIONS={
+  // Pilotage
+  "pilotage--respo":["cl"], "pilotage--scribe":["at"], "pilotage--politicien":["se"], "pilotage--co-president":["th"], "pilotage--tresorier":["sa"],
+  // Prog
+  "prog--respo":["an"], "prog--scribe":["an"], "prog--programmateur":["se"], "prog--agence-de-voyage":["th"], "prog--hote":["et"],
+  // Com
+  "com--respo":["th"], "com--scribe":["th","tr"], "com--instagrameur":["et"], "com--site-web":["cl"], "com--da":["cl"], "com--gestion-photographes":["th"],
+  // Merch
+  "merch--respo":["co"], "merch--scribe":["th"], "merch--gestion-des-ressources-graphiques":["ma"], "merch--respo-production":["an"], "merch--gestion-du-stand":["to"],
+  // Bar
+  "bar--respo":["se"], "bar--scribe":["la"], "bar--barman":["ro"], "bar--fournisseur":["et"],
+  // Resto
+  "resto--respo":["et","an"], "resto--scribe":["sa"], "resto--restaurateur":["la"],
+  // Camping
+  "camping--respo":["ke","to"], "camping--scribe":["ba","sa"], "camping--parking":["la"], "camping--camping":["rm"], "camping--after":["an"], "camping--safer-camping":["th","la"],
+  // Village
+  "village--respo":["ma"], "village--scribe":["th"], "village--animation":["an","tr"], "village--exposants":["rm","an"], "village--decoration":["ke"],
+  // Technique - Lieu
+  "technique-lieu--respo":["ro"], "technique-lieu--scribe":["na"], "technique-lieu--responsable-production":["ma","ad"], "technique-lieu--technique-main-stage":["ma","co"], "technique-lieu--technique-boiler-vroom":["rm"], "technique-lieu--entree":["ke"], "technique-lieu--aquaman":["et"], "technique-lieu--mr-caca":["rm"], "technique-lieu--regisseur":["ro"], "technique-lieu--electricien":["hu"], "technique-lieu--officier-reglementaire":["pv","se"], "technique-lieu--voiturier":["pv"], "technique-lieu--signaletique":["na","et"],
+  // Chantier
+  "chantier--respo":["co"], "chantier--scribe":["et"], "chantier--chef-montage":["th"], "chantier--chef-demontage":["ke"], "chantier--chef-deco":["pv"], "chantier--scenographe":["to"], "chantier--restaurateur-semaine":["cl"], "chantier--respo-vie-de-camp":["sa"],
+  // Sécurité
+  "securite--respo":["tr","at"], "securite--scribe":["se"], "securite--secu":["na"],
+  // Prévention & Secours
+  "prevention-secours--respo":["rm"], "prevention-secours--scribe":["at"], "prevention-secours--prevention":["el"], "prevention-secours--secours":["ba"], "prevention-secours--doc":["at"],
+  // Billetterie
+  "billetterie--respo":["th"], "billetterie--scribe":["ba"], "billetterie--billetterie":["to","ad"], "billetterie--cashless":["el"], "billetterie--accueil":["cl"], "billetterie--banque":["ma"],
+  // Bénévoles
+  "benevoles--respo":["rm"], "benevoles--scribe":["rm"], "benevoles--planner":["ro","rm"], "benevoles--communiquant":["an"], "benevoles--merchandiser":["la"], "benevoles--manager":["rm","co"],
+  // Partenariats
+  "partenariats--respo":["el"], "partenariats--scribe":["sa","ma"], "partenariats--requin":["se"],
+  // Subventions
+  "subventions--respo":["sa","ke"], "subventions--scribe":["an","hu"], "subventions--requin":["co"],
+};
+// ===== fin des membres =====
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // Modèle prêt pour la suite : chaque rôle aura une liste de membres (vide en V1)
 const POLES=RAW.map(([name,g,respo,scribe,roles])=>{const ps=slug(name);return{id:ps,name,g,roles:[
@@ -198,6 +281,9 @@ const POLES=RAW.map(([name,g,respo,scribe,roles])=>{const ps=slug(name);return{i
   {id:ps+"--scribe",name:"Scribe du pôle",core:1,why:SCRIBE[0],avant:scribe,pendant:[],members:[]},
   ...roles.map(([n,why,a,p,ext])=>({id:ps+"--"+slug(n),name:n,why,avant:a,pendant:p,ext:ext||"",members:[]}))]}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MK=Object.keys(MEMBRES);const col=k=>`hsl(${Math.round((MK.indexOf(k)*137.5)%360)} 62% 40%)`;
+const who=r=>(AFFECTATIONS[r.id]||[]).filter(k=>MEMBRES[k]);
+const bubbles=(r,big)=>{const ks=who(r);return ks.length?`<span class="bubs${big?" big":""}">${ks.map(k=>`<button class="bub" data-m="${esc(k)}" style="background:${col(k)}" aria-label="${esc(MEMBRES[k].nom)}">${esc(MEMBRES[k].ini)}</button>`).join("")}</span>`:`<span class="nobody">À attribuer</span>`};
 let S={};let db=null;let shared=false;const LS="speed-orga-v1";
 try{S=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const st=id=>S[id]||(S[id]={done:{},todos:[]});
@@ -209,40 +295,54 @@ function navHTML(){const cur=view();let out=`<a href="#vue" aria-current="${!cur
  for(const k in GROUPS){const G=GROUPS[k];out+=`<div class="gl">${esc(G.n)}</div>`;for(const p of POLES.filter(p=>p.g===k))out+=`<a href="#pole-${p.id}" aria-current="${cur===p}"><span class="dot" style="background:${G.bg}"></span>${esc(p.name)}<span class="pc">${prog(p.roles)} %</span></a>`}return out}
 function overview(){let out=`<div class="legend">${Object.values(GROUPS).map(G=>`<span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span>`).join("")}</div><div class="board">`;
  for(const k in GROUPS){const G=GROUPS[k];out+=`<section class="grp" style="--gbg:${G.bg};--gfg:${G.fg}"><h2>${esc(G.n)}</h2>`;
-  for(const p of POLES.filter(p=>p.g===k)){const pc=prog(p.roles);out+=`<button class="pole" data-go="${p.id}"><h3>${esc(p.name)}</h3><div class="meta"><span>${p.roles.length} rôles</span><span>${pc} %</span></div><div class="bar"><i style="width:${pc}%"></i></div></button>`}
+  for(const p of POLES.filter(p=>p.g===k)){const pc=prog(p.roles);out+=`<div class="pole" role="link" tabindex="0" data-go="${p.id}"><h3>${esc(p.name)}</h3><div class="meta"><span>${p.roles.length-2} rôle${p.roles.length>3?"s":""}</span><span class="pr">Respo ${bubbles(p.roles[0])}</span><span>${pc} %</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}
   out+=`</section>`}
- return out+`</div><p class="note">Groupes de couleurs repris de la colonne B du tableau. Les noms des groupes sont provisoires.</p><p class="note" id="local-note">Les cases cochées et les to-do sont enregistrées dans ce navigateur uniquement.</p>`}
+ return out+`</div><p class="note">Groupes de couleurs repris de la colonne B du tableau. Les noms des groupes sont provisoires.</p><p class="note" id="local-note">Les to-do sont enregistrées dans ce navigateur uniquement. Les membres affichés sont un exemple provisoire.</p>`}
 function roleHTML(r,G,q){const s=st(r.id);const list=(arr)=>arr.length?`<ul class="redev">${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
  const why=r.why?`<p class="rde">${esc(r.why)}</p>`:`<p class="rde todo">Raison d'être à écrire ensemble</p>`;
- return `<article class="role${r.core?" core":""}">${r.core?`<span class="badge">${r.id.endsWith("--respo")?"Pilote le pôle":"Garde la mémoire du pôle"}</span>`:""}<h3>${esc(r.name)}</h3>${why}
+ return `<article class="role${r.core?" core":""}"><h3>${esc(r.name)}</h3>${bubbles(r,1)}${why}
  <div class="sec">Avant le Speed</div>${list(r.avant)}<div class="sec">Pendant le Speed</div>${list(r.pendant)}
  <div class="sec">To-do</div><ul class="todo-l">${s.todos.map(x=>`<li class="${x.d?"done":""}"><label><input type="checkbox" data-r="${r.id}" data-t="${x.id}" ${x.d?"checked":""}><span>${esc(x.t)}</span></label><button class="del" data-r="${r.id}" data-del="${x.id}" aria-label="Supprimer">✕</button></li>`).join("")}</ul>
  <form class="add" data-r="${r.id}"><input id="add-${r.id}" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche pour ${esc(r.name)}"><button>Ajouter</button></form>
  ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
- <div class="mem">Membres : à attribuer</div></article>`}
+ </article>`}
+function coreStrip(p){const row=r=>{const extra=r.avant.filter(t=>t!==BUD).concat(r.pendant);
+  return `<div class="crow"><span class="cname">${esc(r.name)}</span>${bubbles(r)}${extra.length?`<span class="cextra">${extra.map(esc).join(" · ")}</span>`:""}</div>`};
+ return `<section class="core" aria-label="Rôles transverses">${p.roles.filter(r=>r.core).map(row).join("")}</section>`}
 function poleView(p){const G=GROUPS[p.g];const pc=prog(p.roles);
  return `<div style="--gbg:${G.bg};--gfg:${G.fg}"><a class="back" href="#vue">← Tous les pôles</a><div class="ph"><h2>${esc(p.name)}</h2><span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span></div>
- <div class="pstat"><span>${p.roles.length} rôles</span><div class="bar"><i style="width:${pc}%"></i></div><b>${pc} %</b></div>
- <div class="sec2">Rôles transverses · présents dans chaque pôle</div><div class="roles core-roles">${p.roles.filter(r=>r.core).map(r=>roleHTML(r,G)).join("")}</div>
+ <div class="pstat"><span>${p.roles.length-2} rôle${p.roles.length>3?"s":""} + respo et scribe</span><div class="bar"><i style="width:${pc}%"></i></div><b>${pc} %</b></div>
+ ${coreStrip(p)}
  <div class="sec2">Rôles du pôle</div><div class="roles">${p.roles.filter(r=>!r.core).map(r=>roleHTML(r,G)).join("")}</div></div>`}
 function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,...r.avant,...r.pendant,...st(r.id).todos.map(x=>x.t)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
  if(!hits.length)return `<p class="empty">Aucun rôle ne correspond à « ${esc(q)} ».</p>`;
  return `<h2 style="font-size:32px;margin-bottom:16px">${hits.length} résultat${hits.length>1?"s":""}</h2><div class="roles">${hits.map(([p,r])=>{const G=GROUPS[p.g];return `<div style="--gbg:${G.bg};--gfg:${G.fg};display:contents">${roleHTML(r,G).replace("</h3>",`</h3><p class="tag" style="margin:2px 0 0">${esc(p.name)}</p>`)}</div>`}).join("")}</div>`}
 const qi=document.getElementById("q");
-function render(){const p=view();const q=qi.value.trim();
+function render(){hidePop();const p=view();const q=qi.value.trim();
  document.getElementById("nav").innerHTML=navHTML();
  const m=document.getElementById("main");const f=document.activeElement&&document.activeElement.id;
  m.innerHTML=q?searchView(q):p?poleView(p):overview();
  const act=document.querySelector('nav a[aria-current=true]');const nv=document.getElementById("nav");if(act&&nv.scrollWidth>nv.clientWidth+4)nv.scrollLeft=act.offsetLeft-nv.clientWidth/2+act.offsetWidth/2;
  if(f&&f.startsWith("add-")){const el=document.getElementById(f);if(el)el.focus()}
- const ln=document.getElementById("local-note");if(ln&&shared)ln.textContent="Les cases cochées et les to-do sont partagées avec tous ceux qui ouvrent cette page.";const g=prog(POLES.flatMap(p=>p.roles));document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %"}
+ const ln=document.getElementById("local-note");if(ln&&shared)ln.textContent="Les to-do sont partagées avec tous ceux qui ouvrent cette page. Les membres affichés sont un exemple provisoire.";const g=prog(POLES.flatMap(p=>p.roles));document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %"}
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.r)return;const s=st(t.dataset.r);
  if(t.dataset.k){if(t.checked)s.done[t.dataset.k]=true;else delete s.done[t.dataset.k]}
  if(t.dataset.t){const x=s.todos.find(x=>x.id===t.dataset.t);if(x)x.d=t.checked}
  save(t.dataset.r);render()});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;const id=f.dataset.r;const inp=f.querySelector("input");const v=inp.value.trim();if(!v)return;
  st(id).todos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,d:false,at:new Date().toLocaleDateString("fr-FR")});inp.value="";save(id);render();const el=document.getElementById("add-"+id);if(el)el.focus()});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go],[data-del]");if(!b)return;
+const pop=document.getElementById("pop");
+function hidePop(){pop.hidden=true;pop.dataset.m=""}
+function showPop(b){const k=b.dataset.m;const m=MEMBRES[k];if(!m)return;if(pop.dataset.m===k&&!pop.hidden){hidePop();return}
+ const roles=[];for(const p of POLES)for(const r of p.roles)if(who(r).includes(k))roles.push(r.name+" ("+p.name+")");
+ pop.innerHTML=`<b>${esc(m.nom)}</b><span>${roles.length} rôle${roles.length>1?"s":""} : ${roles.map(esc).join(", ")}</span>`;
+ pop.hidden=false;pop.dataset.m=k;const rc=b.getBoundingClientRect();const w=pop.offsetWidth;
+ pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
+ const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop();const g=e.target.closest&&e.target.closest(".pole[data-go]");if(g&&e.target===g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.click()}});
+window.addEventListener("scroll",hidePop,{passive:true});
+document.addEventListener("click",e=>{const bb=e.target.closest(".bub");if(bb){e.preventDefault();e.stopPropagation();showPop(bb);return}if(!e.target.closest("#pop"))hidePop();
+ const b=e.target.closest("[data-go],[data-del]");if(!b)return;
  if(b.dataset.go){qi.value="";location.hash="pole-"+b.dataset.go;window.scrollTo(0,0);return}
  const s=st(b.dataset.r);s.todos=s.todos.filter(x=>x.id!==b.dataset.del);save(b.dataset.r);render()});
 qi.addEventListener("input",render);
