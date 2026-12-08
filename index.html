@@ -57,7 +57,18 @@ main>*{max-width:1900px}
 .pstat .bar{flex:1}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .role{background:var(--card);border-radius:14px;padding:18px;border-top:6px solid var(--gbg)}
-.role.core{border-top-color:var(--ink)}
+.role.core{background:var(--ink);color:var(--bg);border-top:6px solid var(--gbg)}
+.role.core .sec,.role.core .empty,.role.core .rde.todo,.role.core .mem,.role.core .del,.role.core li.done span{color:color-mix(in srgb,var(--bg) 68%,var(--ink))}
+.role.core .mem{border-top-color:color-mix(in srgb,var(--bg) 25%,var(--ink))}
+.role.core .add input{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,var(--ink))}
+.role.core .add button{background:var(--gbg);color:var(--gfg)}
+.role.core .del:hover{background:color-mix(in srgb,var(--bg) 15%,var(--ink))}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gbg);color:var(--gfg);margin-bottom:8px}
+.core-roles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:8px}
+.sec2{font-size:14px;font-weight:700;color:var(--mut);margin:6px 0 10px}
+.redev li{position:relative;padding:3px 0 3px 18px;font-size:15px}
+.redev li::before{content:"";position:absolute;left:3px;top:.8em;width:7px;height:7px;border-radius:50%;background:light-dark(var(--gfg),var(--gbg))}
+.role.core .redev li::before{background:var(--gbg)}
 .role h3{font-size:24px}
 .tag{font-size:12px;font-weight:600;color:var(--mut);margin-left:6px;font-family:Inter,sans-serif;vertical-align:middle}
 .rde{margin:8px 0 12px;font-size:15px}
@@ -191,7 +202,7 @@ let S={};let db=null;let shared=false;const LS="speed-orga-v1";
 try{S=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const st=id=>S[id]||(S[id]={done:{},todos:[]});
 const items=r=>[...r.avant.map((t,i)=>["a"+i,t]),...r.pendant.map((t,i)=>["p"+i,t])];
-function prog(roles){let t=0,d=0;for(const r of roles){const s=S[r.id]||{done:{},todos:[]};for(const [k] of items(r)){t++;if(s.done&&s.done[k])d++}for(const x of s.todos||[]){t++;if(x.d)d++}}return t?Math.round(100*d/t):0}
+function prog(roles){let t=0,d=0;for(const r of roles){const s=S[r.id]||{done:{},todos:[]};for(const x of s.todos||[]){t++;if(x.d)d++}}return t?Math.round(100*d/t):0}
 function save(id){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(db){try{db.doc("roles/"+id).set(S[id])}catch(e){}}}
 const view=()=>{const h=location.hash.slice(1);return POLES.find(p=>"pole-"+p.id===h)||null};
 function navHTML(){const cur=view();let out=`<a href="#vue" aria-current="${!cur}"><b>Vue d'ensemble</b><span class="pc">${prog(POLES.flatMap(p=>p.roles))} %</span></a>`;
@@ -201,11 +212,10 @@ function overview(){let out=`<div class="legend">${Object.values(GROUPS).map(G=>
   for(const p of POLES.filter(p=>p.g===k)){const pc=prog(p.roles);out+=`<button class="pole" data-go="${p.id}"><h3>${esc(p.name)}</h3><div class="meta"><span>${p.roles.length} rôles</span><span>${pc} %</span></div><div class="bar"><i style="width:${pc}%"></i></div></button>`}
   out+=`</section>`}
  return out+`</div><p class="note">Groupes de couleurs repris de la colonne B du tableau. Les noms des groupes sont provisoires.</p><p class="note" id="local-note">Les cases cochées et les to-do sont enregistrées dans ce navigateur uniquement.</p>`}
-function li(r,k,t){const on=!!st(r.id).done[k];return `<li class="${on?"done":""}"><label><input type="checkbox" data-r="${r.id}" data-k="${k}" ${on?"checked":""}><span>${esc(t)}</span></label></li>`}
-function roleHTML(r,G,q){const s=st(r.id);const list=(arr,pre)=>arr.length?`<ul>${arr.map((t,i)=>li(r,pre+i,t)).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
+function roleHTML(r,G,q){const s=st(r.id);const list=(arr)=>arr.length?`<ul class="redev">${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
  const why=r.why?`<p class="rde">${esc(r.why)}</p>`:`<p class="rde todo">Raison d'être à écrire ensemble</p>`;
- return `<article class="role${r.core?" core":""}"><h3>${esc(r.name)}${r.core?'<span class="tag">rôle de base</span>':""}</h3>${why}
- <div class="sec">Avant le Speed</div>${list(r.avant,"a")}<div class="sec">Pendant le Speed</div>${list(r.pendant,"p")}
+ return `<article class="role${r.core?" core":""}">${r.core?`<span class="badge">${r.id.endsWith("--respo")?"Pilote le pôle":"Garde la mémoire du pôle"}</span>`:""}<h3>${esc(r.name)}</h3>${why}
+ <div class="sec">Avant le Speed</div>${list(r.avant)}<div class="sec">Pendant le Speed</div>${list(r.pendant)}
  <div class="sec">To-do</div><ul class="todo-l">${s.todos.map(x=>`<li class="${x.d?"done":""}"><label><input type="checkbox" data-r="${r.id}" data-t="${x.id}" ${x.d?"checked":""}><span>${esc(x.t)}</span></label><button class="del" data-r="${r.id}" data-del="${x.id}" aria-label="Supprimer">✕</button></li>`).join("")}</ul>
  <form class="add" data-r="${r.id}"><input id="add-${r.id}" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche pour ${esc(r.name)}"><button>Ajouter</button></form>
  ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
@@ -213,10 +223,11 @@ function roleHTML(r,G,q){const s=st(r.id);const list=(arr,pre)=>arr.length?`<ul>
 function poleView(p){const G=GROUPS[p.g];const pc=prog(p.roles);
  return `<div style="--gbg:${G.bg};--gfg:${G.fg}"><a class="back" href="#vue">← Tous les pôles</a><div class="ph"><h2>${esc(p.name)}</h2><span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span></div>
  <div class="pstat"><span>${p.roles.length} rôles</span><div class="bar"><i style="width:${pc}%"></i></div><b>${pc} %</b></div>
- <div class="roles">${p.roles.map(r=>roleHTML(r,G)).join("")}</div></div>`}
+ <div class="sec2">Rôles transverses · présents dans chaque pôle</div><div class="roles core-roles">${p.roles.filter(r=>r.core).map(r=>roleHTML(r,G)).join("")}</div>
+ <div class="sec2">Rôles du pôle</div><div class="roles">${p.roles.filter(r=>!r.core).map(r=>roleHTML(r,G)).join("")}</div></div>`}
 function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,...r.avant,...r.pendant,...st(r.id).todos.map(x=>x.t)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
  if(!hits.length)return `<p class="empty">Aucun rôle ne correspond à « ${esc(q)} ».</p>`;
- return `<h2 style="font-size:32px;margin-bottom:16px">${hits.length} résultat${hits.length>1?"s":""}</h2><div class="roles">${hits.map(([p,r])=>{const G=GROUPS[p.g];return `<div style="--gbg:${G.bg};display:contents">${roleHTML(r,G).replace("</h3>",`</h3><p class="tag" style="margin:2px 0 0">${esc(p.name)}</p>`)}</div>`}).join("")}</div>`}
+ return `<h2 style="font-size:32px;margin-bottom:16px">${hits.length} résultat${hits.length>1?"s":""}</h2><div class="roles">${hits.map(([p,r])=>{const G=GROUPS[p.g];return `<div style="--gbg:${G.bg};--gfg:${G.fg};display:contents">${roleHTML(r,G).replace("</h3>",`</h3><p class="tag" style="margin:2px 0 0">${esc(p.name)}</p>`)}</div>`}).join("")}</div>`}
 const qi=document.getElementById("q");
 function render(){const p=view();const q=qi.value.trim();
  document.getElementById("nav").innerHTML=navHTML();

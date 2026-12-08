@@ -3,8 +3,9 @@
 Outil de visualisation de l'organisation interne du Speed Festival (V1).
 
 - Les pôles, regroupés par thème (couleurs reprises du tableau « Rôles et redevabilités - STAFF Speed »)
-- Pour chaque rôle : raison d'être, redevabilités avant et pendant le Speed, petite to-do
-- Avancement par pôle et global
+- Respo du pôle et Scribe du pôle mis en avant comme rôles transverses
+- Pour chaque rôle : raison d'être, redevabilités avant et pendant le Speed (texte), petite to-do
+- Avancement par pôle et global, calculé sur les to-do cochées
 
 Une seule page : `index.html`, sans dépendance ni build. Publiée avec GitHub Pages.
 
