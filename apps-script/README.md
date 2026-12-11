@@ -49,7 +49,7 @@ Après une modification du script, il faut refaire *Déployer › Gérer les dé
 
 ## Connexion par prénom, propositions et fil d'activité (11 décembre, après-midi)
 
-- À l'ouverture, l'appli demande « Je me connecte en tant que ». La liste vient de l'onglet **Prénoms** (colonne A, une ligne par prénom, en-tête facultatif). S'il n'existe pas, l'onglet **Feuille 2** est utilisé. On peut aussi taper un prénom absent de la liste. L'ordre de la liste fixe la couleur de chaque prénom.
+- À l'ouverture, l'appli demande « Je me connecte en tant que ». La liste des 23 prénoms est écrite dans `index.html` (constante `PERSONNES`, à compléter à la fin pour garder les couleurs). On peut aussi taper un prénom absent de la liste. L'ordre de la liste fixe la couleur de chaque prénom.
 - Plus de code d'équipe : toute modification est une proposition signée. Une redevabilité ajoutée est enregistrée avec « (proposé par Prénom) » à la fin du texte.
 - Inscriptions sans limite : tous les prénoms d'un rôle sont rangés dans la colonne F, séparés par des virgules (les colonnes G et H sont vidées au premier changement).
 - Chaque action (inscription, retrait, proposition, deadline, rôle) est ajoutée à l'onglet **Activité** (créé tout seul : Date | Qui | Action | Détail). Le back-office l'affiche dans l'onglet « Activité ».
