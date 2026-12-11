@@ -439,7 +439,9 @@ async function send(body){const ci=document.getElementById("code");const code=ci
  ui.busy=true;ui.msg="";render();
  try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});const d=await r.json();
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
- catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
+ catch(e){ui.busy=false;ui.err=true;const net=e instanceof TypeError;
+  ui.msg="Échec : "+(net?"le Google Sheet n'a pas répondu correctement (erreur réseau ou du script). Recharge la page pour vérifier si la modification est passée.":(e.message||"réseau"));
+  render();if(net)load();return false}}
 
 function tuningCar(col,neon,num){return `<svg viewBox="0 0 320 190" aria-hidden="true"><defs>
   <filter id="nb" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>

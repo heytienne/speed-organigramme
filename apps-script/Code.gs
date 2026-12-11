@@ -19,12 +19,22 @@ function doGet() {
 }
 
 function doPost(e) {
+  // Toute erreur est renvoyée en JSON : sans ça, Google renvoie une page d'erreur
+  // que le navigateur bloque, et l'appli n'affiche que « Failed to fetch ».
+  try {
+    return doPost_(e);
+  } catch (err) {
+    return json_({ ok: false, error: 'Erreur du script Google : ' + (err && err.message ? err.message : err) });
+  }
+}
+
+function doPost_(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'Requête illisible' }); }
   const code = PropertiesService.getScriptProperties().getProperty('CODE');
   if (code && b.code !== code) return json_({ ok: false, error: "Code d'équipe incorrect" });
-  const lock = LockService.getDocumentLock();
-  lock.waitLock(20000);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Le tableau est occupé, réessaie dans quelques secondes' });
   try {
     const sh = feuille_(FEUILLE_ROLES);
     if (b.action === 'add') {
@@ -68,7 +78,10 @@ function doPost(e) {
       for (let i = 1; i < v.length; i++) if (String(v[i][4] || 'l' + (i + 1)) === String(b.id)) { r = i + 1; break; }
       if (!r) return json_({ ok: false, error: 'Deadline introuvable, recharge la page' });
       if (b.action === 'doneDeadline') {
-        sd.getRange(r, 6).setValue(b.fait ? 'oui' : '');
+        const cell = sd.getRange(r, 6);
+        const regle = cell.getDataValidation();
+        const caseACocher = regle && regle.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.CHECKBOX;
+        cell.setValue(caseACocher ? !!b.fait : (b.fait ? 'oui' : ''));
       } else {
         const titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
         if (!titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Date et intitulé obligatoires' });
