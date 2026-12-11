@@ -422,9 +422,6 @@ body.locked{overflow:hidden}
 .vbtn:disabled{cursor:default;opacity:.9}
 .vbtn.done{background:#fffaf0}
 .vnote{margin:10px 0 0;font-size:13px;color:#7a5a12}
-.boss{background:linear-gradient(135deg,#8a6a1f,#f8e38f 25%,#c99a2e 50%,#fff6c4 75%,#b8892c)!important;color:#3b2a05!important;border:4px double #6e500f!important;font-family:"Cinzel Decorative",Cinzel,Georgia,serif!important;font-style:normal!important;text-transform:none!important;font-weight:900!important}
-.boss .lys{font-family:serif;margin:0 12px;color:#6e500f}
-.pnode.boss2{background:linear-gradient(135deg,#8a6a1f,#f8e38f 25%,#c99a2e 50%,#fff6c4 75%,#b8892c)!important;color:#3b2a05!important;border:4px double #6e500f!important}
 @media (max-width:560px){.vin{padding:26px 12px 22px}.vc{font-size:22px}.vface::before{font-size:24px;top:-18px}.vmid{font-size:30px}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("speed-orga-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
@@ -462,7 +459,7 @@ const getCode=()=>{try{return localStorage.getItem(LSC)||""}catch(e){return ""}}
 try{const c=JSON.parse(localStorage.getItem(LSD)||"null");if(c&&Array.isArray(c.rows)&&SHEET_API)DATA=c}catch(e){}
 if(!(DATA.personnes&&DATA.personnes.length))DATA.personnes=PERSONNES;DATA.rows=DATA.rows.filter(r=>!isCore(r));
 const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
-const fc=p=>p===BUREAU?"#d9b44a":FAMILLES[famOf(p)]||"#d4d4d8";
+const fc=p=>p===BUREAU?"#a78bfa":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
 const ini=n=>{const w=n.trim().split(/[\s-]+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
@@ -482,7 +479,7 @@ function allPeople(){const m=new Map();const add=n=>{n=String(n||"").trim();cons
 const isMe=n=>!!ME&&norm(n)===norm(ME);
 const isNewRole=r=>/\(nouveau\)|^nouveau/i.test(r.role);
 function tree(){const fams=Object.keys(FAMILLES);const extra=[...new Set(DATA.poles.map(p=>p.famille))].filter(f=>!fams.includes(f));const all=fams.concat(extra).filter(f=>DATA.poles.some(p=>p.famille===f));
- const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}"><span class="lys" aria-hidden="true">⚜︎</span>${esc(BUREAU)}<span class="lys" aria-hidden="true">⚜︎</span><small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
+ const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}">${esc(BUREAU)}<small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
  const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;const free=rolesOf(p.pole).filter(r=>!(r.membres&&r.membres.length)).length;return `<button class="pb" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${n?plural(n,"rôle"):"à construire"}${(DATA.deadlines||[]).some(d=>d.pole===p.pole&&pd(d.date)>=today())?" · ⏱":""}</span></button>`}).join("")}</div>`);
  const nUp=(DATA.deadlines||[]).filter(d=>pd(d.date)>=today()).length;
  return `<div class="dlink"><a href="#deadlines">⏱ Toutes les deadlines <span>${nUp?nUp+" à venir":"aucune à venir"}</span></a></div><div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div><p class="alink"><a href="#admin">Back-office</a></p>`}
