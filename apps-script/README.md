@@ -1,6 +1,6 @@
 # Relier l'organigramme au Google Sheet
 
-Le script `Code.gs` s'installe dans le Google Sheet « Rôles et redevabilités - STAFF Speed ». Il permet à l'organigramme de **lire** le tableau à chaque ouverture, et d'**ajouter ou supprimer des rôles** directement dans le tableau.
+Le script `Code.gs` s'installe dans le Google Sheet « Rôles et redevabilités - STAFF Speed ». Il permet à l'organigramme de **lire** le tableau à chaque ouverture, et d'**ajouter ou supprimer des rôles, des redevabilités et des grandes deadlines** directement dans le tableau.
 
 ## Installation (une seule fois, environ 5 minutes)
 
@@ -10,14 +10,15 @@ Le script `Code.gs` s'installe dans le Google Sheet « Rôles et redevabilités 
    - crée l'onglet **Pôles** (famille, pôle, nouveau) ;
    - renomme les pôles de la colonne B selon les 5 familles et déplace quelques rôles (voir le tableau plus bas) ;
    - remplace « Scribe du cercle » par « Scribe du pôle » ;
-   - ajoute Respo et Scribe aux pôles qui n'en ont pas.
+   - ajoute Respo et Scribe aux pôles qui n'en ont pas ;
+   - crée l'onglet **Deadlines** (pôle, date, intitulé, rôles concernés, identifiant).
 4. **Code d'équipe** (protège l'écriture) : roue dentée *Paramètres du projet › Propriétés du script › Ajouter*, nom `CODE`, valeur au choix.
 5. *Déployer › Nouveau déploiement*, type **Application Web** :
    - *Exécuter en tant que* : **Moi**
    - *Qui a accès* : **Tout le monde**
 6. Copie l'URL qui finit par `/exec` et colle-la dans `index.html` à la ligne `const SHEET_API="";` (ou envoie-la à Claude).
 
-Ensuite, le tableau est la référence : toute modification faite dans le Sheet apparaît dans l'organigramme au prochain chargement. Les familles et les pôles se gèrent dans l'onglet **Pôles** (colonne *Nouveau* = `oui` pour l'afficher en orange). Les membres se saisissent dans les colonnes F à H (un prénom par case).
+Ensuite, le tableau est la référence : toute modification faite dans le Sheet apparaît dans l'organigramme au prochain chargement. Les familles et les pôles se gèrent dans l'onglet **Pôles**. Les membres se saisissent dans les colonnes F à H (un prénom par case). Les redevabilités sont une par ligne dans les cases D (avant) et E (pendant). Les grandes deadlines sont dans l'onglet **Deadlines** : la colonne *Rôles* liste les rôles concernés séparés par des virgules, la colonne *Id* est remplie par le script.
 
 ## Répartition appliquée par `miseEnPlace`
 
@@ -35,5 +36,7 @@ Ensuite, le tableau est la référence : toute modification faite dans le Sheet 
 | Billetterie | Billetterie et cashless |
 | Subventions | Finances |
 | Merch, Bar, Sécurité, Bénévoles, Partenariats | inchangés |
+
+Si tu as déjà installé une version précédente du script : remplace simplement le code. L'onglet Deadlines se crée tout seul au premier ajout de deadline.
 
 Après une modification du script, il faut refaire *Déployer › Gérer les déploiements › Modifier › Nouvelle version* pour que l'URL serve la nouvelle version.

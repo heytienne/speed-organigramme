@@ -4,12 +4,13 @@
  *
  * Installation : voir apps-script/README.md
  *  - doGet  : renvoie les pôles et les rôles au format JSON (lecture par l'organigramme)
- *  - doPost : ajoute ou supprime un rôle (écriture depuis l'organigramme)
+ *  - doPost : ajoute ou supprime un rôle, une redevabilité ou une grande deadline
  *  - miseEnPlace : à lancer UNE fois à la main pour passer le tableau à la nouvelle organisation
  */
 
 const FEUILLE_ROLES = 'Feuille 1';
 const FEUILLE_POLES = 'Pôles';
+const FEUILLE_DEADLINES = 'Deadlines'; // Pôle | Date | Intitulé | Rôles (séparés par des virgules) | Id
 // Colonnes de la feuille des rôles (1 = A)
 const COL = { role: 1, pole: 2, why: 3, avant: 4, pendant: 5, m1: 6, m2: 7, m3: 8, ext: 9 };
 
@@ -37,12 +38,35 @@ function doPost(e) {
       if (dernier) { sh.insertRowAfter(dernier); sh.getRange(dernier + 1, 1, 1, ligne.length).setValues([ligne]); }
       else sh.appendRow(ligne);
     } else if (b.action === 'delete') {
-      const r = Number(b.row);
-      if (!(r > 1)) return json_({ ok: false, error: 'Ligne invalide' });
-      const v = sh.getRange(r, 1, 1, 2).getValues()[0];
-      if (String(v[0]).trim() !== String(b.role).trim() || String(v[1]).trim() !== String(b.pole).trim())
-        return json_({ ok: false, error: 'Le tableau a changé entre-temps, recharge la page' });
+      const r = verifLigne_(sh, b);
+      if (typeof r === 'string') return json_({ ok: false, error: r });
       sh.deleteRow(r);
+    } else if (b.action === 'addRedev' || b.action === 'delRedev') {
+      const r = verifLigne_(sh, b);
+      if (typeof r === 'string') return json_({ ok: false, error: r });
+      const col = b.phase === 'pendant' ? COL.pendant : b.phase === 'avant' ? COL.avant : 0;
+      const texte = String(b.text || '').trim();
+      if (!col || !texte) return json_({ ok: false, error: 'Moment ou texte manquant' });
+      const cell = sh.getRange(r, col);
+      const lignes = String(cell.getValue() || '').split('\n').map((x) => x.trim()).filter(String);
+      if (b.action === 'addRedev') lignes.push(texte);
+      else {
+        const i = lignes.indexOf(texte);
+        if (i < 0) return json_({ ok: false, error: 'Redevabilité introuvable, recharge la page' });
+        lignes.splice(i, 1);
+      }
+      cell.setValue(lignes.join('\n'));
+    } else if (b.action === 'addDeadline') {
+      const pole = String(b.pole || '').trim(), titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
+      if (!pole || !titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Pôle, date et intitulé obligatoires' });
+      const d = date.split('-').map(Number);
+      feuilleDeadlines_().appendRow([pole, new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', '), Utilities.getUuid().slice(0, 8)]);
+    } else if (b.action === 'delDeadline') {
+      const sd = feuilleDeadlines_();
+      const v = sd.getDataRange().getValues();
+      let trouve = 0;
+      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][4]) === String(b.id)) { sd.deleteRow(i + 1); trouve = 1; break; }
+      if (!trouve) return json_({ ok: false, error: 'Deadline introuvable, recharge la page' });
     } else {
       return json_({ ok: false, error: 'Action inconnue' });
     }
@@ -80,7 +104,42 @@ function lireTout_() {
       if (famille && pole) poles.push({ famille, pole, nouveau: /^(oui|x|1|true|vrai)$/i.test(String(pv[i][2]).trim()) });
     }
   }
-  return { rows, poles, maj: new Date().toISOString() };
+  const deadlines = [];
+  const sd = SpreadsheetApp.getActive().getSheetByName(FEUILLE_DEADLINES);
+  if (sd) {
+    const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+    const dv = sd.getDataRange().getValues();
+    for (let i = 1; i < dv.length; i++) {
+      const [pole, date, titre, roles, id] = dv[i];
+      if (!String(pole).trim() || !String(titre).trim()) continue;
+      deadlines.push({
+        id: String(id || 'l' + (i + 1)), pole: String(pole).trim(), titre: String(titre).trim(),
+        date: date instanceof Date ? Utilities.formatDate(date, tz, 'yyyy-MM-dd') : String(date || '').trim(),
+        roles: String(roles || '').split(',').map((x) => x.trim()).filter(String),
+      });
+    }
+  }
+  return { rows, poles, deadlines, maj: new Date().toISOString() };
+}
+
+function verifLigne_(sh, b) {
+  const r = Number(b.row);
+  if (!(r > 1)) return 'Ligne invalide';
+  const v = sh.getRange(r, 1, 1, 2).getValues()[0];
+  if (String(v[0]).trim() !== String(b.role).trim() || String(v[1]).trim() !== String(b.pole).trim())
+    return 'Le tableau a changé entre-temps, recharge la page';
+  return r;
+}
+
+function feuilleDeadlines_() {
+  const ss = SpreadsheetApp.getActive();
+  let sd = ss.getSheetByName(FEUILLE_DEADLINES);
+  if (!sd) {
+    sd = ss.insertSheet(FEUILLE_DEADLINES);
+    sd.getRange(1, 1, 1, 5).setValues([['Pôle', 'Date', 'Intitulé', 'Rôles', 'Id']]).setFontWeight('bold');
+    sd.getRange('B:B').setNumberFormat('dd/mm/yyyy');
+  }
+  return sd;
 }
 
 function feuille_(nom) {
@@ -99,6 +158,7 @@ function json_(o) {
  * - renomme les pôles de la colonne B et déplace quelques rôles vers les nouveaux pôles
  * - remplace « Scribe du cercle » par « Scribe du pôle »
  * - ajoute Respo et Scribe aux pôles qui n'en ont pas
+ * - crée l'onglet « Deadlines »
  * Pense à faire une copie du tableau avant (Fichier > Créer une copie).
  */
 function miseEnPlace() {
@@ -116,6 +176,7 @@ function miseEnPlace() {
   sp.getRange(1, 1, 1, 3).setValues([['Famille', 'Pôle', 'Nouveau']]).setFontWeight('bold');
   sp.getRange(2, 1, POLES.length, 3).setValues(POLES);
   sp.autoResizeColumns(1, 3);
+  feuilleDeadlines_();
 
   const PMAP = {
     'Pilotage': 'Bureau et comité de pilotage', 'Prog': 'Artistes', 'Com': 'Communication', 'Merch': 'Merch', 'Bar': 'Bar',
