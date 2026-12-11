@@ -180,6 +180,12 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .mo:first-child{margin-top:0}
 .pchip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--fc);color:#111;text-decoration:none;border:1px solid #111}
 .dall .d{grid-template-columns:auto minmax(0,1fr)}
+.dfil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0 0 16px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.dfil label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}
+.dfil select,.dfil input{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);color:var(--ink);font-size:16px;min-height:42px}
+.dfil select{min-width:220px}
+.dfil .cnt2{margin-left:auto;font-size:13px;color:var(--mut);align-self:center}
+@media(max-width:640px){.dfil label{flex:1 1 140px}.dfil select{min-width:0;width:100%}.dfil .cnt2{margin-left:0;flex-basis:100%}}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -272,12 +278,20 @@ function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p)
   <div><div class="hint" style="margin:0 0 6px">Rôles concernés</div><div class="picks">${rs.map((r,i)=>`<label><input type="checkbox" id="d-r${i}" value="${esc(r.role)}">${esc(r.role)}</label>`).join("")}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>Ajouter la deadline</button><button type="button" class="btn ghost" data-dclose="1">Annuler</button></div></form>`:`<button class="radd" style="color:var(--ink)" data-dopen="1">+ Ajouter une deadline</button>`;
  return `<section class="dl"><h3 class="disp">Grandes deadlines</h3>${ds.length?`<div class="dlist">${items}</div>`:`<p class="hint" style="margin:0">Aucune deadline pour l'instant.</p>`}${form}</section>`}
-function allDeadlinesView(){const t=today();const ds=(DATA.deadlines||[]).filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const up=ds.filter(d=>pd(d.date)>=t),past=ds.filter(d=>pd(d.date)<t).reverse(),nod=(DATA.deadlines||[]).filter(d=>!d.date);
+const DF={pole:"",from:"",to:""};
+function dfBar(shown,total){const fams=[...new Set(DATA.poles.map(p=>p.famille))];
+ const opts=`<option value="">Tous les pôles</option><option value="${esc(BUREAU)}"${DF.pole===BUREAU?" selected":""}>${esc(BUREAU)}</option>`+fams.map(f=>`<optgroup label="${esc(f)}">${DATA.poles.filter(p=>p.famille===f).map(p=>`<option value="${esc(p.pole)}"${DF.pole===p.pole?" selected":""}>${esc(p.pole)}</option>`).join("")}</optgroup>`).join("");
+ const on=DF.pole||DF.from||DF.to;
+ return `<div class="dfil" role="search" aria-label="Filtrer les deadlines"><label>Pôle<select data-df="pole">${opts}</select></label><label>Du<input type="date" data-df="from" value="${esc(DF.from)}"></label><label>Au<input type="date" data-df="to" value="${esc(DF.to)}"></label>${on?`<button class="btn ghost" data-dfreset="1">Effacer les filtres</button>`:""}<span class="cnt2">${shown} / ${total} deadline${total>1?"s":""}</span></div>`}
+function allDeadlinesView(){const t=today();const all=DATA.deadlines||[];
+ const keep=d=>(!DF.pole||d.pole===DF.pole)&&(!DF.from||(d.date&&d.date>=DF.from))&&(!DF.to||(d.date&&d.date<=DF.to));
+ const f=all.filter(keep);const ds=f.filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const up=ds.filter(d=>pd(d.date)>=t),past=ds.filter(d=>pd(d.date)<t).reverse(),nod=f.filter(d=>!d.date);
  const item=(d,isPast)=>{const dt=pd(d.date);return `<div class="d${isPast?" past":""}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}<div class="rl"><a class="pchip" style="--fc:${fc(d.pole)}" href="#pole-${slug(d.pole)}">${esc(d.pole)}</a>${(d.roles||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div></div></div>`};
  const byMonth=list=>{let last="",out="";for(const d of list){const dt=pd(d.date);const k=MOIS_L[dt.getMonth()]+" "+dt.getFullYear();if(k!==last){if(last)out+="</div>";out+=`<div class="mo">${k}</div><div class="dlist">`;last=k}out+=item(d,false)}return out+(last?"</div>":"")};
  return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a><span>›</span><b>Toutes les deadlines</b></nav>
- <section class="dl dall"><h3 class="disp">Grandes deadlines du Speed</h3>${up.length?byMonth(up):`<p class="hint" style="margin:0">Aucune deadline à venir.</p>`}
+ ${dfBar(f.length,all.length)}
+ <section class="dl dall"><h3 class="disp">Grandes deadlines du Speed</h3>${up.length?byMonth(up):`<p class="hint" style="margin:0">${f.length<all.length?"Aucune deadline à venir avec ces filtres.":"Aucune deadline à venir."}</p>`}
  ${nod.length?`<div class="mo">Sans date</div><div class="dlist">${nod.map(d=>item(d,false)).join("")}</div>`:""}</section>
  ${past.length?`<section class="dl dall"><h3 class="disp">Déjà passées</h3><div class="dlist">${past.map(d=>item(d,true)).join("")}</div></section>`:""}
  <p class="hint">Pour ajouter ou supprimer une deadline, ouvre la page du pôle concerné.</p>`}
@@ -324,7 +338,7 @@ function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hideP
  pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+document.addEventListener("click",async e=>{const t=e.target;if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
  const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
  const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
  const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
@@ -340,6 +354,7 @@ document.addEventListener("click",async e=>{const t=e.target;const bb=t.closest(
  const dd=t.closest("[data-ddel]");if(dd){ui.dconfirm=dd.dataset.ddel;render();return}
  if(t.closest("[data-dcancel]")){ui.dconfirm=null;render();return}
  const dok=t.closest("[data-dok]");if(dok){if(await send({action:"delDeadline",id:dok.dataset.dok})){ui.dconfirm=null;ui.msg="Deadline supprimée.";render()}return}});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
 document.addEventListener("input",e=>{if(e.target.id==="code"){try{localStorage.setItem(LSC,e.target.value.trim())}catch(x){}}});
 document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target;
  if(F.classList.contains("rform")){const v=F.querySelector("input").value.trim();if(!v)return;const r=DATA.rows.find(r=>String(r.row||r.role)===F.dataset.rk);if(!r)return;
