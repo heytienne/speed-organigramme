@@ -432,7 +432,7 @@ const LSD="speed-orga-sheet-v4",LSC="speed-orga-code";
 let DATA=FALLBACK,live=false,ui={pole:null,phase:"tous",confirm:null,adding:false,msg:"",err:false,busy:false,radd:null,dadding:false,dconfirm:null};
 const getCode=()=>{try{return localStorage.getItem(LSC)||""}catch(e){return ""}};
 try{const c=JSON.parse(localStorage.getItem(LSD)||"null");if(c&&Array.isArray(c.rows)&&SHEET_API)DATA=c}catch(e){}
-DATA.personnes=PERSONNES;
+if(!(DATA.personnes&&DATA.personnes.length))DATA.personnes=PERSONNES;
 const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
 const fc=p=>p===BUREAU?"#a78bfa":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
@@ -689,7 +689,7 @@ function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900
 function focusDl(){const id=ui.focusDl?"dl-"+ui.focusDl:ui.focusRole?"role-"+ui.focusRole:"";if(!id)return;const el=document.getElementById(id);if(el)el.scrollIntoView({block:"center"})}
 function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
 function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
-function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;d.personnes=PERSONNES;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm());if(!loginEl.hidden)renderLogin()}
+function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;if(!(d.personnes&&d.personnes.length))d.personnes=PERSONNES;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm());if(!loginEl.hidden)renderLogin()}
 async function load(){if(!SHEET_API){setSync("","Données intégrées (Google Sheet pas encore relié)");return}
  setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render();focusDl()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
 async function send(body){if(!ME){openLogin(false);return false}
