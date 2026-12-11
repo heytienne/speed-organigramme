@@ -4,405 +4,234 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organigramme Speed Festival</title>
-<meta name="claude:search" content="Organigramme interactif d'un festival de musique, présenté en arbre : le festival, ses groupes thématiques, leurs pôles puis les rôles de chaque pôle. On navigue de branche en branche, on ouvre la fiche d'un rôle avec sa raison d'être, ses redevabilités et une petite to-do, et on voit les membres en bulles d'initiales. Ressemble à un organigramme d'entreprise coloré.">
+<meta name="claude:search" content="Organigramme interactif d'un festival de musique : le bureau et comité de pilotage en tête, cinq familles de pôles en colonnes, les nouveaux pôles en orange. Un clic sur un pôle ouvre ses rôles et leurs redevabilités, séparées entre avant et pendant le festival, avec les membres en bulles d'initiales. On peut ajouter et supprimer des rôles, synchronisés avec un Google Sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday team tool, festival energy kept in the type
-   IDEA a printed org chart pinned in the production office: boxes, stems and branches
-   PICTURE the tree itself, one branch per page: festival > groups > poles > roles
-   COLOUR white / near-black ground, ink, the sheet's own chip colours per theme, orange accent
-   TYPE Anton display + Inter text
-   LAYOUT tree centred under its root on laptop; indented vertical tree on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121016);--ink:light-dark(#17151c,#f1eff5);--mut:light-dark(#5d5a66,#a8a4b3);--line:light-dark(#e4e2ea,#2b2833);--card:light-dark(#f6f5f9,#1b1921);--wire:light-dark(#b9b5c4,#4a4655);--acc:#ff4f1f;--gap:16px;--drop:26px}
+/* VOICE everyday team tool with the festival's own poster energy
+   IDEA the team's printed org-chart slide: black header box, five coloured family columns, orange for what is new
+   PICTURE the tree itself on the home screen; a side sheet per pole with before / during split
+   COLOUR white ground, black, the five family colours from the slide, signal orange #ff5a00 for new
+   TYPE Barlow Condensed extra-bold italic caps (as on the slide) + Inter
+   LAYOUT tree centred, families as equal columns; vertical tree below 900px; sheet full screen on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111014);--ink:light-dark(#111111,#f2f0f5);--mut:light-dark(#5b5866,#a9a5b4);--line:light-dark(#dedce4,#2c2a33);--card:light-dark(#f5f4f8,#1b1a20);--wire:light-dark(#111111,#8d899a);--new:#ff5a00;--av:light-dark(#1d4ed8,#7aa2ff);--avbg:light-dark(#eef3ff,#16203a);--pe:light-dark(#c2410c,#ff9a5c);--pebg:light-dark(#fff1e8,#3a1f12);--gap:16px;--drop:24px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px max(3vw,16px);border-bottom:1px solid var(--line)}
-.top h1{font-size:clamp(26px,3.6vw,38px)}
-.top h1 a{color:inherit;text-decoration:none}
-.top h1 span{color:var(--acc)}
-.glob{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;white-space:nowrap}
-.glob .bar{width:140px}
-.search{margin-left:auto;flex:0 1 260px}
-.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
-main{padding:18px max(3vw,16px) 60px;max-width:1500px;margin:0 auto}
-.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;margin-bottom:22px;color:var(--mut)}
-.crumbs a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 0}
-.crumbs a:hover{text-decoration:underline}
-.crumbs .sep{color:var(--wire)}
-.crumbs b{color:var(--ink)}
-.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+button,input,textarea,select{font:inherit;color:inherit}
+.disp{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.02}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px max(3vw,16px) 6px}
+header h1{font-size:clamp(30px,4.6vw,52px);margin:0}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-left:auto}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.sync.on i{background:#16a34a}.sync.err i{background:#dc2626}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.legend b{width:16px;height:16px;border-radius:3px;background:var(--new);border:1.5px solid var(--wire)}
+main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 /* tree */
 .tree{display:flex;flex-direction:column;align-items:center}
+.boss{background:#111;color:#fff;border:0;border-radius:10px;padding:16px 40px;font-size:clamp(22px,2.6vw,30px);cursor:pointer;text-align:center}
+.boss small{display:block;font:500 13px/1.4 Inter,sans-serif;text-transform:none;letter-spacing:0;opacity:.75;margin-top:4px}
 .kids{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap);width:100%;margin-top:var(--drop);padding-top:var(--drop)}
 .kids::before{content:"";position:absolute;top:0;left:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);right:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);border-top:2px solid var(--wire)}
 .kids::after{content:"";position:absolute;top:calc(var(--drop) * -1);left:50%;height:var(--drop);border-left:2px solid var(--wire)}
-.col{position:relative;display:flex;flex-direction:column}
-.col::before{content:"";position:absolute;top:calc(var(--drop) * -1);left:50%;height:var(--drop);border-left:2px solid var(--wire)}
-.stack{display:grid;gap:10px;margin-left:18px;padding:10px 0 0 16px}
-.stack>*{position:relative}
-.stack>*::before{content:"";position:absolute;left:-18px;top:-10px;width:16px;height:calc(50% + 10px);border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:8px}
-.stack>*:not(:last-child)::after{content:"";position:absolute;left:-18px;top:50%;bottom:-10px;border-left:2px solid var(--wire)}
-.col.chain{gap:14px}
-.col.chain>.node+.node::before{content:"";position:absolute;left:50%;top:-16px;height:14px;border-left:2px solid var(--wire)}
-/* nodes */
-.node{position:relative;display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgb(0 0 0 / .06)}
-.node[data-href],.node[data-role]{cursor:pointer}
-.node[data-href]:hover,.node[data-role]:hover{border-color:var(--wire);box-shadow:0 3px 10px rgb(0 0 0 / .1)}
-.node:focus-visible,.bub:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.n-root{background:var(--ink);color:var(--bg);border:0;padding:16px 26px;text-align:center;min-width:260px}
-.n-root h2{font-size:34px}
-.n-root p{margin:2px 0 8px;font-size:14px;opacity:.75}
-.n-root .bar{background:color-mix(in srgb,var(--bg) 25%,var(--ink))}
-.n-grp{background:var(--gbg);color:var(--gfg);border:0;text-align:center;padding:12px}
-.n-grp h3{font-size:21px}
-.n-grp p{margin:2px 0 0;font-size:13px;font-weight:600;opacity:.85}
-.n-grp.big{padding:16px 28px;min-width:260px}
-.n-grp.big h3{font-size:32px}
-.n-pole{border-left:6px solid var(--gbg)}
-.n-pole h3{font-size:21px}
-.n-pole .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:13px;color:var(--mut);margin:4px 0 6px}
-.n-pole .meta span{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.n-pole .meta .bubs{flex-wrap:nowrap}
-.n-pole.big{text-align:center;border:0;background:var(--gbg);color:var(--gfg);padding:16px 26px;min-width:240px}
-.n-pole.big h2{font-size:clamp(30px,4vw,44px)}
-.n-pole.big p{margin:2px 0 8px;font-size:14px;font-weight:600}
-.n-pole.big .bar{background:color-mix(in srgb,var(--gfg) 18%,var(--gbg))}
-.n-leaf{font-size:14px;font-weight:500;padding:7px 10px;border-radius:9px;background:var(--card);border-color:transparent;box-shadow:none}
-.n-role{border-top:5px solid var(--gbg);padding:12px 14px}
-.n-role h3{font-size:20px;margin-bottom:6px}
-.n-role .why{font-size:13px;color:var(--mut);margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.n-role .why.todo{font-style:italic}
-.n-role .td{font-size:12px;color:var(--mut);margin-top:6px}
-/* respo + scribe beside the pole */
-.head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%}
-.staff{position:relative;border:1.5px dashed var(--wire);border-radius:12px;padding:10px 12px;background:var(--card);max-width:330px}
-.staff.l{justify-self:end;margin-right:28px}.staff.r{justify-self:start;margin-left:28px}
-.staff.l::after,.staff.r::after{content:"";position:absolute;top:50%;width:28px;border-top:2px dashed var(--wire)}
-.staff.l::after{right:-30px}.staff.r::after{left:-30px}
-.staff b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:17px;margin-bottom:4px}
-.staff .x2{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.fam{position:relative;display:flex;flex-direction:column;gap:10px}
+.fam::before{content:"";position:absolute;top:calc(var(--drop) * -1);left:50%;height:var(--drop);border-left:2px solid var(--wire)}
+.fh{background:var(--fc);color:#111;border:2px solid #111;border-radius:10px;min-height:60px;display:grid;place-items:center;text-align:center;padding:8px 10px;font-size:clamp(17px,1.7vw,21px)}
+.pb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--wire);border-radius:9px;padding:10px 12px;min-height:46px;font-size:15px;cursor:pointer}
+.pb:hover{box-shadow:0 3px 0 var(--fc)}
+.pb.new{background:var(--new);color:#111;font-weight:700;border-color:#111}
+.pb .n{font-size:12px;color:var(--mut);white-space:nowrap}
+.pb.new .n{color:#3a1500}
+.pb:focus-visible,.boss:focus-visible,.bub:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+.foot{margin-top:30px;background:#111;color:var(--new);border-radius:10px;padding:14px 22px;font-weight:700;font-size:15px}
+.foot span{color:#fff;font-weight:500}
+/* vertical tree */
+.vert .tree{align-items:stretch}
+.vert .boss{text-align:left;padding:14px 18px}
+.vert .kids{display:grid;grid-template-columns:1fr;gap:14px;margin:12px 0 0 16px;padding:0 0 0 18px;width:auto}
+.vert .kids::before,.vert .kids::after{display:none}
+.vert .fam::before{left:-18px;top:-14px;width:16px;height:44px;border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:8px}
+.vert .fam:not(:last-child)::after{content:"";position:absolute;left:-18px;top:28px;bottom:-14px;border-left:2px solid var(--wire)}
+.vert .fh{place-items:center start;text-align:left;min-height:54px;padding-left:14px}
+.vert .fam .pb{margin-left:14px;width:calc(100% - 14px)}
+/* sheet */
+.veil{position:fixed;inset:0;z-index:30;background:rgb(10 8 14 / .5);display:flex;justify-content:flex-end}
+.sheet{width:min(760px,100%);height:100%;overflow:auto;background:var(--bg);box-shadow:-10px 0 30px rgb(0 0 0 / .25)}
+.sh-top{position:sticky;top:0;z-index:2;background:var(--fc);color:#111;padding:16px 20px 14px;border-bottom:2px solid #111}
+.sh-top .fam-l{font-size:13px;font-weight:700;opacity:.75}
+.sh-top h2{font-size:clamp(30px,5vw,42px);margin:2px 50px 0 0}
+.sh-top .tag{display:inline-block;background:var(--new);color:#111;font-size:12px;font-weight:700;border:1.5px solid #111;border-radius:999px;padding:1px 10px;margin-top:6px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;cursor:pointer;font-size:18px}
+.sh-body{padding:16px 20px 40px}
+.core{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:18px}
+.core .c{border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.core .c b{display:block;font-size:14px;margin-bottom:4px}
+.core .c .x2{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:0 12px;height:38px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.roles{display:grid;gap:12px}
+.role{border:1.5px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.role.new{border-color:var(--new);box-shadow:inset 4px 0 0 var(--new)}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-right:44px}
+.rh h3{margin:0;font-size:19px;font-weight:700}
+.ph{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ph.a{background:var(--avbg);color:var(--av)}.ph.p{background:var(--pebg);color:var(--pe)}
+.why{font-size:14px;color:var(--mut);margin:6px 0 10px}
+.why.todo{font-style:italic}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.half{border-radius:9px;padding:10px 12px}
+.half.a{background:var(--avbg);border-top:3px solid var(--av)}
+.half.p{background:var(--pebg);border-top:3px solid var(--pe)}
+.half h4{margin:0 0 4px;font-size:12px;font-weight:700}
+.half.a h4{color:var(--av)}.half.p h4{color:var(--pe)}
+.half ul{list-style:none;margin:0;padding:0}
+.half li{position:relative;padding:2px 0 2px 14px;font-size:14px}
+.half li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.half .none{font-size:13px;color:var(--mut);font-style:italic}
+.dim .half{opacity:.35}
+.role.hide{display:none}
+.ext{font-size:13px;margin-top:8px}
+.del{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:16px}
+.del:hover{background:var(--card);color:#dc2626}
+.confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:9px;background:light-dark(#fef2f2,#3a1515);font-size:14px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.red{background:#dc2626;border-color:#dc2626;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.addbox{margin-top:18px;border:2px dashed var(--line);border-radius:12px;padding:14px}
+.form{display:grid;gap:10px;margin-top:10px}
+.form label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.form input,.form textarea,.form select{border:1.5px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);font-size:16px;font-weight:400}
+.form textarea{min-height:76px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .two label:first-child textarea{border-color:color-mix(in srgb,var(--av) 45%,var(--line))}
+.form .two label:last-child textarea{border-color:color-mix(in srgb,var(--pe) 45%,var(--line))}
+.msg{font-size:14px;margin:6px 0 0}
+.msg.err{color:#dc2626}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 /* bubbles */
 .bubs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.bub{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
 .bub::after{content:"";position:absolute;inset:-7px}
-.bubs.big .bub{width:36px;height:36px;font-size:13px}
-.bub:hover{transform:translateY(-1px)}
-.nobody{font-size:13px;color:var(--mut);font-style:italic}
+.nobody{font-size:12px;color:var(--mut);font-style:italic}
 #pop{position:fixed;z-index:40;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:14px;display:grid;gap:2px}
 #pop[hidden]{display:none}
-#pop b{font-size:16px}
-#pop span{opacity:.8}
-/* role sheet */
-.veil{position:fixed;inset:0;z-index:30;background:rgb(10 8 14 / .45);display:flex;justify-content:flex-end}
-.sheet{width:min(520px,100%);height:100%;overflow:auto;background:var(--bg);padding:20px 22px 40px;box-shadow:-10px 0 30px rgb(0 0 0 / .2);border-top:8px solid var(--gbg)}
-.sheet .x{float:right;width:44px;height:44px;border:0;border-radius:10px;background:var(--card);cursor:pointer;font-size:18px}
-.sheet .where{font-size:14px;color:var(--mut);margin:0 0 6px}
-.sheet .where a{color:inherit}
-.role h3{font-size:30px}
-.rde{margin:10px 0 12px;font-size:16px}
-.rde.todo{color:var(--mut);font-style:italic}
-.sec{font-size:13px;font-weight:700;margin:16px 0 4px;color:var(--mut)}
-ul{list-style:none;margin:0;padding:0}
-.redev li{position:relative;padding:3px 0 3px 18px;font-size:15px}
-.redev li::before{content:"";position:absolute;left:3px;top:.8em;width:7px;height:7px;border-radius:50%;background:light-dark(var(--gfg),var(--gbg))}
-li label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer;font-size:15px}
-li input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
-li.done span{text-decoration:line-through;color:var(--mut)}
-.empty{color:var(--mut);font-size:14px;font-style:italic;margin:4px 0}
-.todo-l li{display:flex;align-items:flex-start;gap:6px}
-.todo-l li label{flex:1}
-.del{border:0;background:none;color:var(--mut);cursor:pointer;width:32px;height:32px;border-radius:8px;flex:none}
-.del:hover{background:var(--line)}
-.add{display:flex;gap:8px;margin-top:6px}
-.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
-.add button{height:44px;padding:0 14px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.ext{font-size:14px;margin-top:12px}
-.bubs.big{margin:8px 0 2px}
-/* search results */
-.hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
-.hits .n-role .in{font-size:12px;color:var(--mut);margin:-2px 0 4px}
-.note{color:var(--mut);font-size:13px;margin-top:34px;text-align:center}
-@media(max-width:1100px){.head{grid-template-columns:1fr 1fr;gap:12px}.head .n-pole.big{grid-column:1/-1;grid-row:1;justify-self:center}.staff{max-width:none}.staff.l,.staff.r{justify-self:stretch;margin:0}.staff.l::after,.staff.r::after{display:none}.head+.kids{margin-top:12px}}
-.vert .tree{align-items:stretch}
-.vert .n-root,.vert .n-grp.big,.vert .n-pole.big{min-width:0;text-align:left}
-.vert .kids{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0 0 18px;padding:0 0 0 16px;width:auto}
-.vert .kids::before,.vert .kids::after,.vert .col::before{display:none}
-.vert .col::before{display:block;left:-18px;top:-12px;width:16px;height:36px;border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:8px}
-.vert .col:not(:last-child)::after{content:"";position:absolute;left:-18px;top:24px;bottom:-12px;border-left:2px solid var(--wire)}
-.vert .col.chain{display:grid;gap:12px}
-.vert .col.chain>.node+.node::before{display:none}
-.vert .head{display:block}
-.vert .head .staff{display:none}
-.vert .head .n-pole.big{width:100%}
-.vert .n-grp{text-align:left}
-@media(max-width:760px){
-.top{padding-block:12px}.search{flex-basis:100%;margin-left:0}.glob{flex-basis:100%}.glob .bar{flex:1;width:auto}
-.sheet{padding:16px 16px 40px}
-}
-.vert .staffm{display:grid}
-.staffm{display:none;grid-template-columns:1fr;gap:10px;margin:12px 0 0 18px;padding-left:16px;border-left:2px dashed var(--wire)}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}.bub:hover{transform:none}}
+#pop b{font-size:16px}#pop span{opacity:.8}
+@media(max-width:640px){.split,.form .two{grid-template-columns:1fr}.sh-body{padding:14px 14px 40px}.sh-top{padding:14px}.sync{margin-left:0;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1><a href="#vue">Speed Festival <span>·</span> Organigramme</a></h1>
-  <div class="glob"><span>Avancement des to-do</span><div class="bar"><i id="gbar" style="width:0"></i></div><b id="gpc">0 %</b></div>
-  <div class="search"><input id="q" type="search" placeholder="Chercher un rôle, une tâche…" aria-label="Chercher"></div>
+<header>
+  <h1 class="disp">Speed Festival · Organigramme</h1>
+  <div class="legend"><b></b>Nouveau pôle ou rôle</div>
+  <div class="sync" id="sync"><i></i><span>Données intégrées</span></div>
 </header>
 <main id="main"></main>
 <div id="sheet"></div>
 <div id="pop" role="dialog" hidden></div>
 <script>
 {
-const GROUPS={
-  pilotage:{n:"Pilotage",bg:"#3d3d3d",fg:"#e5e5e5"},
-  artiste:{n:"Artistique & image",bg:"#e6cff2",fg:"#5a3286"},
-  accueil:{n:"Accueil des festivaliers",bg:"#d4edbc",fg:"#11734b"},
-  site:{n:"Site & construction",bg:"#ffe5a0",fg:"#473821"},
-  public:{n:"Public, sécurité & bénévoles",bg:"#bfe1f6",fg:"#0a53a8"},
-  fin:{n:"Financements",bg:"#e6e6e6",fg:"#3d3d3d"}
-};
-const SCRIBE=["Un pôle qui avance ensemble et a le même niveau d'informations"];
-const BUD="Suivre et arbitrer budget du pôle";
-// [pôle, groupe, respo:[avant,pendant], scribe avant, rôles:[[nom, raison, avant, pendant, ext]]]
-const RAW=[
-["Pilotage","pilotage",[[],[]],["Prévoir les réunions","Faire et communiquer les CR de réunion"],[
- ["Politicien","Un festival et une commune d'accueil qui marchent main dans la main",["Faire le lien avec St Paul du Bois"],[]],
- ["Co-président","Rappeler aux autres qui est le patron",["Mettre une tappe dans la nuque de Tristan"],["Mettre une tappe dans la nuque de Thomas"]],
- ["Trésorier","Un budget",["Faire le budget du festival","Rembourser les NDF des membres de l'asso","Faire les virements bancaires sur demande d'un des pôles","Être responsable de la CB"],["Rassembler l'ensemble des factures de l'asso"]]]],
-["Prog","artiste",[["Valider la signature des contrats",BUD],[]],[],[
- ["Programmateur","Un festival avec une programmation topissime",["Participer aux réus de prog","Proposer des profils d'artistes","Se renseigner sur les conditions de venue des artistes auprès des bookeurs"],[]],
- ["Agence de voyage","Des artistes qui voyagent et qui dorment bien",["Réserver les trajets","Réserver les logements","Communiquer les besoins en bénévoles runner"],["Gérer les bénévoles runners"]],
- ["Hôte","Des artistes bien accueillis au Speed Festival",["Rassembler l'ensemble des riders artistes","Rassembler l'ensemble des besoins loges","Communiquer les besoins en bénévoles accueil artistes","Communiquer les besoins pour les loges"],["Faire les courses pour les riders"]]]],
-["Com","artiste",[["Gérer le planning de com sur l'année",BUD],[]],[],[
- ["Instagrameur","",["Gérer le compte insta"],[]],
- ["Site web","",["Administrer les adresses mails","Mettre à jour et publier le site web du speed"],[]],
- ["DA","",["Définir la DA annuelle du Speed","Rendre accessible et communiquer la charte graphique annuelle du Speed"],[],"Ktchup"],
- ["Gestion photographes","",["Recruter les photographes pour le Speed"],["Rassembler les photos du Speed"]]]],
-["Merch","artiste",[[BUD,"Arbitrer le prix des articles"],[]],[],[
- ["Gestion des ressources graphiques","",["Trouver les ressources graphiques pour le merch","Donner les livrables pour la prod"],[]],
- ["Respo production","",["Trouver les prestataires pour le merch","Se renseigner sur la technique à utiliser","Fixer les deadlines graphismes"],[]],
- ["Gestion du stand","",["Prévoir les éléments de déco sur le stand","Communiquer les besoins bénévoles","Gérer les stocks de merch pendant le festival"],[]]]],
-["Bar","accueil",[[BUD],[]],[],[
- ["Barman","",["Planning bénévoles"],["Assurer la logistique du Bar"]],
- ["Fournisseur","",["Faire la carte des boissons","Trouver les fournisseurs pour les boissons"],[]]]],
-["Resto","accueil",[[BUD,"Arbitrer le prix des articles"],[]],[],[
- ["Restaurateur","",["Trouver les food-truck","Rassembler et communiquer l'ensemble des besoins pour les food trucks"],["Faire le lien avec les food truck sur place"]]]],
-["Camping","accueil",[[BUD],[]],[],[
- ["Parking","",["Anticiper et communiquer les besoins pour le parking","Communiquer les besoins bénévoles"],["Tracer les allées du parking","Organiser le rangement des voitures"]],
- ["Camping","",["Anticiper et communiquer les besoins pour le camping","Communiquer les besoins bénévoles"],["Tracer les allées du camping"]],
- ["After","",["Créer une offre Speed pour l'after du speed","Communiquer les besoins logistiques pour l'after"],[]],
- ["Safer Camping","Un camping safe et des afters festivaliers contrôlés",["Communiquer les besoins bénévoles"],["Tourner sur le camping pour s'assurer du bien-être des festivaliers","Faire le lien avec la sécu, la prev et la sécu civile"]]]],
-["Village","accueil",[[BUD],[]],[],[
- ["Animation","Un festival animé de son début à sa fin",["Proposer des animations pour le Speed","Faire le planning des animations du Speed","Prévoir et communiquer les besoins logistiques","Prévoir et communiquer les besoins bénévoles"],["Faire le lien avec les services d'animations"]],
- ["Exposants","",["Recruter les exposants pour le Speed","Prévoir et communiquer les besoins logistiques","Prévoir et communiquer les besoins bénévoles"],["Faire le lien avec les exposants"]],
- ["Décoration","",["Proposer une décoration pour le village du Speed","Sourcer et acheter les éléments de décoration du village"],["Driver la décoration du village"]]]],
-["Technique - Lieu","site",[[BUD,"Construire le plan technique du festival"],[]],[],[
- ["Responsable production","Des besoins logistiques pour le festival connus et maîtrisés",["Rassembler les besoins logistiques de chaque pôle","Faire le plan du site","Prévoir une zone de production avec rangements et étiquetages des outils"],["Assurer le suivi du matos entrée/sortie","Assurer la bonne tenue de la zone de prod"]],
- ["Technique Main Stage","",["Faire le lien avec Peps Sono pour la Main Stage","Construire le dossier technique de la Main Stage"],[]],
- ["Technique Boiler Vroom","",["Faire le lien avec Peps Sono pour la Boiler Vroom","Construire le dossier technique de la Boiler Vroom"],[]],
- ["Entrée","",["Concevoir une entrée gargantuesque pour le Speed"],["Assurer le montage, démontage et la solution pluie de l'entrée"]],
- ["Aquaman","",["Faire le plan aquatique du Speed"],["S'assurer du fonctionnement et de l'entretien de tous les points d'eau du Festival"]],
- ["Mr Caca","",["Communiquer les besoins bénévoles"],["S'assurer de l'entretien des WC"]],
- ["Régisseur","",[],["Répondre aux besoins techniques des différents pôles","Dépanner les pannes techniques"]],
- ["Electricien","",["Commander les groupes électrogènes"],[]],
- ["Officier règlementaire","",["S'assurer des réglementations techniques nécessaires pour les projets du Speed"],[]],
- ["Voiturier","",["Réserver les véhicules nécessaires à la semaine de montage","Organiser la récupération des véhicules de loc"],["Organiser la remise des véhicules","Rassembler l'ensemble des documents des véhicules de location"]],
- ["Signalétique","",["Préparer la signalétique pour le site","Commander et suivre la production des éléments de signalétique"],[]]]],
-["Chantier","site",[[BUD],["Mettre à jour le tableau blanc"]],[],[
- ["Chef montage","",["Anticiper les besoins humains et brico pour les chantiers de chaque pôle"],["Driver les chantiers construction"]],
- ["Chef démontage","",["Anticiper les besoins humains et logistiques pour le démontage"],["Driver la logistique du démontage"]],
- ["Chef déco","",["Anticiper les besoins humains et brico pour la déco sur site","Proposer des éléments de décoration pour l'ensemble du site","Commander les éléments de déco nécessaires sur le site","Anticiper le stockage des éléments de déco sur l'année"],["Driver l'installation des décos"]],
- ["Scénographe","",["Proposer des scénographies pour les scènes du Speed","Faire le lien avec les ressources externes","Suivre l'avancement des projets de scénographie"],["Driver l'installation de la scéno de la main stage"]],
- ["Restaurateur semaine","",["Commander et organiser la logistique des repas de la semaine de montage/démontage"],[]],
- ["Respo vie de camp","Un camp organisé et agréable à vivre",[],["Assurer la bonne tenue de la zone de prod","Assurer la bonne tenue du camp"]]]],
-["Sécurité","public",[[BUD],[]],[],[
- ["Sécu","",["Donner les besoins sécu pour la construction du plan","Communiquer les points de passage du festival","Commander les agents nécessaires au festival"],["Faire le lien avec le prestataire sécu","Couper des bracelets si nécessaire"]]]],
-["Prévention & Secours","public",[[BUD],[]],[],[
- ["Prévention","",["Communiquer les besoins bénévoles safe","Trouver du matos de prev","Trouver une ou des assos de prev pour être présent pendant l'événement","Faire du stand prev un lieu accueillant"],["Faire le lien avec le prestataire prev"]],
- ["Secours","",["Commander des agents de protection civile"],["Faire le lien avec le prestataire prev"]],
- ["Doc","",["Prévoir une trousse de secours pour la semaine de montage"],[]]]],
-["Billetterie","public",[[BUD],[]],[],[
- ["Billetterie","",["Proposer une stratégie de billetterie pour l'édition du Speed","Ouvrir et suivre la billetterie en ligne"],[]],
- ["Cashless","",["Faire le lien avec le service de cashless externe"],["Faire le lien avec le service de cashless externe"]],
- ["Accueil","",["Communiquer les besoins logistiques pour l'accueil","Communiquer les besoins bénévoles"],["Assurer l'accueil des festivaliers"]],
- ["Banque","",["Communiquer les besoins logistiques pour la banque","Communiquer les besoins bénévoles"],[]]]],
-["Bénévoles","public",[[BUD],[]],[],[
- ["Planner","",["Faire le planning bénévoles"],[]],
- ["Communiquant","",["Communiquer auprès des bénévoles","Organiser les rencontres bénévoles annuelles"],[]],
- ["Merchandiser","",["Commander / faire la demande au merch pour les tee staff et bénévoles"],[]],
- ["Manager","",[],["Former et suivre les bénévoles sur son stand"]]]],
-["Partenariats","fin",[[BUD],[]],[],[
- ["Requin","",["Trouver des partenaires pour le Speed Festival","Créer le dossier de partenariat du Speed Festival"],["Accueillir les partenaires et leur faire passer un bon moment"]]]],
-["Subventions","fin",[[BUD],[]],[],[
- ["Requin","",["Trouver des subventions pour le Speed Festival","Créer le dossier de subvention du Speed Festival"],[]]]]
-];
-// ===== MEMBRES (à compléter) =====
-// ini = initiales affichées dans la bulle, nom = nom affiché au clic
-const MEMBRES={
-  ad:{ini:"AD",nom:"Adrien"},
-  at:{ini:"AT",nom:"Antoine"},
-  an:{ini:"AN",nom:"Antonin"},
-  ba:{ini:"BA",nom:"Baptiste"},
-  cl:{ini:"CL",nom:"Clémence"},
-  co:{ini:"CO",nom:"Corentin"},
-  el:{ini:"EL",nom:"Elise"},
-  et:{ini:"ET",nom:"Etienne"},
-  hu:{ini:"HU",nom:"Hugo"},
-  ke:{ini:"KE",nom:"Kev"},
-  la:{ini:"LA",nom:"Landry"},
-  ma:{ini:"MA",nom:"Mathieu"},
-  na:{ini:"NA",nom:"Nathan"},
-  pv:{ini:"PV",nom:"PV"},
-  ro:{ini:"RO",nom:"Romain"},
-  rm:{ini:"RM",nom:"Roméo"},
-  sa:{ini:"SA",nom:"Sacha"},
-  se:{ini:"SE",nom:"Seb"},
-  th:{ini:"TH",nom:"TH"},
-  to:{ini:"TO",nom:"Thomas"},
-  tr:{ini:"TR",nom:"Tristan"}
-};
-// Qui est sur quel rôle : identifiants de MEMBRES. EXEMPLE PROVISOIRE, à remplacer.
-const AFFECTATIONS={
-  // Pilotage
-  "pilotage--respo":["cl"], "pilotage--scribe":["at"], "pilotage--politicien":["se"], "pilotage--co-president":["th"], "pilotage--tresorier":["sa"],
-  // Prog
-  "prog--respo":["an"], "prog--scribe":["an"], "prog--programmateur":["se"], "prog--agence-de-voyage":["th"], "prog--hote":["et"],
-  // Com
-  "com--respo":["th"], "com--scribe":["th","tr"], "com--instagrameur":["et"], "com--site-web":["cl"], "com--da":["cl"], "com--gestion-photographes":["th"],
-  // Merch
-  "merch--respo":["co"], "merch--scribe":["th"], "merch--gestion-des-ressources-graphiques":["ma"], "merch--respo-production":["an"], "merch--gestion-du-stand":["to"],
-  // Bar
-  "bar--respo":["se"], "bar--scribe":["la"], "bar--barman":["ro"], "bar--fournisseur":["et"],
-  // Resto
-  "resto--respo":["et","an"], "resto--scribe":["sa"], "resto--restaurateur":["la"],
-  // Camping
-  "camping--respo":["ke","to"], "camping--scribe":["ba","sa"], "camping--parking":["la"], "camping--camping":["rm"], "camping--after":["an"], "camping--safer-camping":["th","la"],
-  // Village
-  "village--respo":["ma"], "village--scribe":["th"], "village--animation":["an","tr"], "village--exposants":["rm","an"], "village--decoration":["ke"],
-  // Technique - Lieu
-  "technique-lieu--respo":["ro"], "technique-lieu--scribe":["na"], "technique-lieu--responsable-production":["ma","ad"], "technique-lieu--technique-main-stage":["ma","co"], "technique-lieu--technique-boiler-vroom":["rm"], "technique-lieu--entree":["ke"], "technique-lieu--aquaman":["et"], "technique-lieu--mr-caca":["rm"], "technique-lieu--regisseur":["ro"], "technique-lieu--electricien":["hu"], "technique-lieu--officier-reglementaire":["pv","se"], "technique-lieu--voiturier":["pv"], "technique-lieu--signaletique":["na","et"],
-  // Chantier
-  "chantier--respo":["co"], "chantier--scribe":["et"], "chantier--chef-montage":["th"], "chantier--chef-demontage":["ke"], "chantier--chef-deco":["pv"], "chantier--scenographe":["to"], "chantier--restaurateur-semaine":["cl"], "chantier--respo-vie-de-camp":["sa"],
-  // Sécurité
-  "securite--respo":["tr","at"], "securite--scribe":["se"], "securite--secu":["na"],
-  // Prévention & Secours
-  "prevention-secours--respo":["rm"], "prevention-secours--scribe":["at"], "prevention-secours--prevention":["el"], "prevention-secours--secours":["ba"], "prevention-secours--doc":["at"],
-  // Billetterie
-  "billetterie--respo":["th"], "billetterie--scribe":["ba"], "billetterie--billetterie":["to","ad"], "billetterie--cashless":["el"], "billetterie--accueil":["cl"], "billetterie--banque":["ma"],
-  // Bénévoles
-  "benevoles--respo":["rm"], "benevoles--scribe":["rm"], "benevoles--planner":["ro","rm"], "benevoles--communiquant":["an"], "benevoles--merchandiser":["la"], "benevoles--manager":["rm","co"],
-  // Partenariats
-  "partenariats--respo":["el"], "partenariats--scribe":["sa","ma"], "partenariats--requin":["se"],
-  // Subventions
-  "subventions--respo":["sa","ke"], "subventions--scribe":["an","hu"], "subventions--requin":["co"],
-};
-// ===== fin des membres =====
-const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-// Modèle prêt pour la suite : chaque rôle aura une liste de membres (vide en V1)
-const POLES=RAW.map(([name,g,respo,scribe,roles])=>{const ps=slug(name);return{id:ps,name,g,roles:[
-  {id:ps+"--respo",name:"Respo du pôle",core:1,why:"",avant:respo[0],pendant:respo[1],members:[]},
-  {id:ps+"--scribe",name:"Scribe du pôle",core:1,why:SCRIBE[0],avant:scribe,pendant:[],members:[]},
-  ...roles.map(([n,why,a,p,ext])=>({id:ps+"--"+slug(n),name:n,why,avant:a,pendant:p,ext:ext||"",members:[]}))]}});
+// ===== RÉGLAGES =====
+// Adresse de l'application Apps Script liée au Google Sheet (voir apps-script/README.md). Vide = données intégrées, lecture seule.
+const SHEET_API="";
+const BUREAU="Bureau et comité de pilotage";
+const FAMILLES={"Programmation et univers":"#f78af6","Expérience festivalier":"#12f29c","Technique":"#f2f20a","Accueil et sécurité":"#00bfff","Ressources":"#d4d4d8"};
+// ===== DONNÉES DE SECOURS (utilisées tant que le Google Sheet n'est pas relié ou injoignable) =====
+const FALLBACK={"rows": [{"role": "Respo du pôle", "pole": "Bureau et comité de pilotage", "why": "", "avant": [], "pendant": [], "membres": ["Clémence"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Bureau et comité de pilotage", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": ["Prévoir les réunions", "Faire et communiquer les CR de réunion"], "pendant": [], "membres": ["Antoine"], "ext": ""}, {"role": "Politicien", "pole": "Bureau et comité de pilotage", "why": "Un festival et une commune d'accueil qui marchent main dans la main", "avant": ["Faire le lien avec St Paul du Bois"], "pendant": [], "membres": ["Seb"], "ext": ""}, {"role": "Co-président", "pole": "Bureau et comité de pilotage", "why": "Rappeler aux autres qui est le patron", "avant": ["Mettre une tappe dans la nuque de Tristan"], "pendant": ["Mettre une tappe dans la nuque de Thomas"], "membres": ["TH"], "ext": ""}, {"role": "Trésorier", "pole": "Bureau et comité de pilotage", "why": "Un budget", "avant": ["Faire le budget du festival", "Rembourser les NDF des membres de l'asso", "Faire les virements bancaires sur demande d'un des pôles", "Être responsable de la CB"], "pendant": ["Rassembler l'ensemble des factures de l'asso"], "membres": ["Sacha"], "ext": ""}, {"role": "Respo du pôle", "pole": "Artistes", "why": "", "avant": ["Valider la signature des contrats", "Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Antonin"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Artistes", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Antonin"], "ext": ""}, {"role": "Programmateur", "pole": "Artistes", "why": "Un festival avec une programmation topissime", "avant": ["Participer aux réus de prog", "Proposer des profils d'artistes", "Se renseigner sur les conditions de venue des artistes auprès des bookeurs"], "pendant": [], "membres": ["Seb"], "ext": ""}, {"role": "Agence de voyage", "pole": "Artistes", "why": "Des artistes qui voyagent et qui dorment bien", "avant": ["Réserver les trajets", "Réserver les logements", "Communiquer les besoins en bénévoles runner"], "pendant": ["Gérer les bénévoles runners"], "membres": ["TH"], "ext": ""}, {"role": "Hôte", "pole": "Artistes", "why": "Des artistes bien accueillis au Speed Festival", "avant": ["Rassembler l'ensemble des riders artistes", "Rassembler l'ensemble des besoins loges", "Communiquer les besoins en bénévoles accueil artistes", "Communiquer les besoins pour les loges"], "pendant": ["Faire les courses pour les riders"], "membres": ["Etienne"], "ext": ""}, {"role": "Respo du pôle", "pole": "Communication", "why": "", "avant": ["Gérer le planning de com sur l'année", "Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["TH"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Communication", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["TH", "Tristan"], "ext": ""}, {"role": "Instagrameur", "pole": "Communication", "why": "", "avant": ["Gérer le compte insta"], "pendant": [], "membres": ["Etienne"], "ext": ""}, {"role": "Site web", "pole": "Communication", "why": "", "avant": ["Administrer les adresses mails", "Mettre à jour et publier le site web du speed"], "pendant": [], "membres": ["Clémence"], "ext": ""}, {"role": "DA", "pole": "Communication", "why": "", "avant": ["Définir la DA annuelle du Speed", "Rendre accessible et communiquer la charte graphique annuelle du Speed"], "pendant": [], "membres": ["Clémence"], "ext": "Ktchup"}, {"role": "Gestion photographes", "pole": "Communication", "why": "", "avant": ["Recruter les photographes pour le Speed"], "pendant": ["Rassembler les photos du Speed"], "membres": ["TH"], "ext": ""}, {"role": "Respo du pôle", "pole": "Merch", "why": "", "avant": ["Suivre et arbitrer budget du pôle", "Arbitrer le prix des articles"], "pendant": [], "membres": ["Corentin"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Merch", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["TH"], "ext": ""}, {"role": "Gestion des ressources graphiques", "pole": "Merch", "why": "", "avant": ["Trouver les ressources graphiques pour le merch", "Donner les livrables pour la prod"], "pendant": [], "membres": ["Mathieu"], "ext": ""}, {"role": "Respo production", "pole": "Merch", "why": "", "avant": ["Trouver les prestataires pour le merch", "Se renseigner sur la technique à utiliser", "Fixer les deadlines graphismes"], "pendant": [], "membres": ["Antonin"], "ext": ""}, {"role": "Gestion du stand", "pole": "Merch", "why": "", "avant": ["Prévoir les éléments de déco sur le stand", "Communiquer les besoins bénévoles", "Gérer les stocks de merch pendant le festival"], "pendant": [], "membres": ["Thomas"], "ext": ""}, {"role": "Respo du pôle", "pole": "Bar", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Seb"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Bar", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Landry"], "ext": ""}, {"role": "Barman", "pole": "Bar", "why": "", "avant": ["Planning bénévoles"], "pendant": ["Assurer la logistique du Bar"], "membres": ["Romain"], "ext": ""}, {"role": "Fournisseur", "pole": "Bar", "why": "", "avant": ["Faire la carte des boissons", "Trouver les fournisseurs pour les boissons"], "pendant": [], "membres": ["Etienne"], "ext": ""}, {"role": "Respo du pôle", "pole": "Restauration", "why": "", "avant": ["Suivre et arbitrer budget du pôle", "Arbitrer le prix des articles"], "pendant": [], "membres": ["Etienne", "Antonin"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Restauration", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Sacha"], "ext": ""}, {"role": "Restaurateur", "pole": "Restauration", "why": "", "avant": ["Trouver les food-truck", "Rassembler et communiquer l'ensemble des besoins pour les food trucks"], "pendant": ["Faire le lien avec les food truck sur place"], "membres": ["Landry"], "ext": ""}, {"role": "Respo du pôle", "pole": "Camping et after", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Kev", "Thomas"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Camping et after", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Baptiste", "Sacha"], "ext": ""}, {"role": "Parking", "pole": "Camping et after", "why": "", "avant": ["Anticiper et communiquer les besoins pour le parking", "Communiquer les besoins bénévoles"], "pendant": ["Tracer les allées du parking", "Organiser le rangement des voitures"], "membres": ["Landry"], "ext": ""}, {"role": "Camping", "pole": "Camping et after", "why": "", "avant": ["Anticiper et communiquer les besoins pour le camping", "Communiquer les besoins bénévoles"], "pendant": ["Tracer les allées du camping"], "membres": ["Roméo"], "ext": ""}, {"role": "After", "pole": "Camping et after", "why": "", "avant": ["Créer une offre Speed pour l'after du speed", "Communiquer les besoins logistiques pour l'after"], "pendant": [], "membres": ["Antonin"], "ext": ""}, {"role": "Safer Camping", "pole": "Camping et after", "why": "Un camping safe et des afters festivaliers contrôlés", "avant": ["Communiquer les besoins bénévoles"], "pendant": ["Tourner sur le camping pour s'assurer du bien-être des festivaliers", "Faire le lien avec la sécu, la prev et la sécu civile"], "membres": ["TH", "Landry"], "ext": ""}, {"role": "Respo du pôle", "pole": "Village et animations", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Mathieu"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Village et animations", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["TH"], "ext": ""}, {"role": "Animation", "pole": "Village et animations", "why": "Un festival animé de son début à sa fin", "avant": ["Proposer des animations pour le Speed", "Faire le planning des animations du Speed", "Prévoir et communiquer les besoins logistiques", "Prévoir et communiquer les besoins bénévoles"], "pendant": ["Faire le lien avec les services d'animations"], "membres": ["Antonin", "Tristan"], "ext": ""}, {"role": "Exposants", "pole": "Village et animations", "why": "", "avant": ["Recruter les exposants pour le Speed", "Prévoir et communiquer les besoins logistiques", "Prévoir et communiquer les besoins bénévoles"], "pendant": ["Faire le lien avec les exposants"], "membres": ["Roméo", "Antonin"], "ext": ""}, {"role": "Décoration", "pole": "Village et animations", "why": "", "avant": ["Proposer une décoration pour le village du Speed", "Sourcer et acheter les éléments de décoration du village"], "pendant": ["Driver la décoration du village"], "membres": ["Kev"], "ext": ""}, {"role": "Respo du pôle", "pole": "Technique et lieu", "why": "", "avant": ["Suivre et arbitrer budget du pôle", "Construire le plan technique du festival"], "pendant": [], "membres": ["Romain"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Technique et lieu", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Nathan"], "ext": ""}, {"role": "Responsable production", "pole": "Logistique sur place", "why": "Des besoins logistiques pour le festival connus et maîtrisés", "avant": ["Rassembler les besoins logistiques de chaque pôle", "Faire le plan du site", "Prévoir une zone de production avec rangements et étiquetages des outils"], "pendant": ["Assurer le suivi du matos entrée/sortie", "Assurer la bonne tenue de la zone de prod"], "membres": ["Mathieu", "Adrien"], "ext": ""}, {"role": "Technique Main Stage", "pole": "Technique et lieu", "why": "", "avant": ["Faire le lien avec Peps Sono pour la Main Stage", "Construire le dossier technique de la Main Stage"], "pendant": [], "membres": ["Mathieu", "Corentin"], "ext": ""}, {"role": "Technique Boiler Vroom", "pole": "Technique et lieu", "why": "", "avant": ["Faire le lien avec Peps Sono pour la Boiler Vroom", "Construire le dossier technique de la Boiler Vroom"], "pendant": [], "membres": ["Roméo"], "ext": ""}, {"role": "Entrée", "pole": "Technique et lieu", "why": "", "avant": ["Concevoir une entrée gargantuesque pour le Speed"], "pendant": ["Assurer le montage, démontage et la solution pluie de l'entrée"], "membres": ["Kev"], "ext": ""}, {"role": "Aquaman", "pole": "Technique et lieu", "why": "", "avant": ["Faire le plan aquatique du Speed"], "pendant": ["S'assurer du fonctionnement et de l'entretien de tous les points d'eau du Festival"], "membres": ["Etienne"], "ext": ""}, {"role": "Mr Caca", "pole": "Déchets", "why": "", "avant": ["Communiquer les besoins bénévoles"], "pendant": ["S'assurer de l'entretien des WC"], "membres": ["Roméo"], "ext": ""}, {"role": "Régisseur", "pole": "Technique et lieu", "why": "", "avant": [], "pendant": ["Répondre aux besoins techniques des différents pôles", "Dépanner les pannes techniques"], "membres": ["Romain"], "ext": ""}, {"role": "Electricien", "pole": "Technique et lieu", "why": "", "avant": ["Commander les groupes électrogènes"], "pendant": [], "membres": ["Hugo"], "ext": ""}, {"role": "Officier règlementaire", "pole": "Conformité réglementaire", "why": "", "avant": ["S'assurer des réglementations techniques nécessaires pour les projets du Speed"], "pendant": [], "membres": ["PV", "Seb"], "ext": ""}, {"role": "Voiturier", "pole": "Logistique sur place", "why": "", "avant": ["Réserver les véhicules nécessaires à la semaine de montage", "Organiser la récupération des véhicules de loc"], "pendant": ["Organiser la remise des véhicules", "Rassembler l'ensemble des documents des véhicules de location"], "membres": ["PV"], "ext": ""}, {"role": "Signalétique", "pole": "Technique et lieu", "why": "", "avant": ["Préparer la signalétique pour le site", "Commander et suivre la production des éléments de signalétique"], "pendant": [], "membres": ["Nathan", "Etienne"], "ext": ""}, {"role": "Respo du pôle", "pole": "Logistique sur place", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": ["Mettre à jour le tableau blanc"], "membres": ["Corentin"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Logistique sur place", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Etienne"], "ext": ""}, {"role": "Chef montage", "pole": "Logistique sur place", "why": "", "avant": ["Anticiper les besoins humains et brico pour les chantiers de chaque pôle"], "pendant": ["Driver les chantiers construction"], "membres": ["TH"], "ext": ""}, {"role": "Chef démontage", "pole": "Logistique sur place", "why": "", "avant": ["Anticiper les besoins humains et logistiques pour le démontage"], "pendant": ["Driver la logistique du démontage"], "membres": ["Kev"], "ext": ""}, {"role": "Chef déco", "pole": "Déco", "why": "", "avant": ["Anticiper les besoins humains et brico pour la déco sur site", "Proposer des éléments de décoration pour l'ensemble du site", "Commander les éléments de déco nécessaires sur le site", "Anticiper le stockage des éléments de déco sur l'année"], "pendant": ["Driver l'installation des décos"], "membres": ["PV"], "ext": ""}, {"role": "Scénographe", "pole": "Déco", "why": "", "avant": ["Proposer des scénographies pour les scènes du Speed", "Faire le lien avec les ressources externes", "Suivre l'avancement des projets de scénographie"], "pendant": ["Driver l'installation de la scéno de la main stage"], "membres": ["Thomas"], "ext": ""}, {"role": "Restaurateur semaine", "pole": "Logistique sur place", "why": "", "avant": ["Commander et organiser la logistique des repas de la semaine de montage/démontage"], "pendant": [], "membres": ["Clémence"], "ext": ""}, {"role": "Respo vie de camp", "pole": "Logistique sur place", "why": "Un camp organisé et agréable à vivre", "avant": [], "pendant": ["Assurer la bonne tenue de la zone de prod", "Assurer la bonne tenue du camp"], "membres": ["Sacha"], "ext": ""}, {"role": "Respo du pôle", "pole": "Sécurité", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Tristan", "Antoine"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Sécurité", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Seb"], "ext": ""}, {"role": "Sécu", "pole": "Sécurité", "why": "", "avant": ["Donner les besoins sécu pour la construction du plan", "Communiquer les points de passage du festival", "Commander les agents nécessaires au festival"], "pendant": ["Faire le lien avec le prestataire sécu", "Couper des bracelets si nécessaire"], "membres": ["Nathan"], "ext": ""}, {"role": "Respo du pôle", "pole": "Prévention et secours", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Roméo"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Prévention et secours", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Antoine"], "ext": ""}, {"role": "Prévention", "pole": "Prévention et secours", "why": "", "avant": ["Communiquer les besoins bénévoles safe", "Trouver du matos de prev", "Trouver une ou des assos de prev pour être présent pendant l'événement", "Faire du stand prev un lieu accueillant"], "pendant": ["Faire le lien avec le prestataire prev"], "membres": ["Elise"], "ext": ""}, {"role": "Secours", "pole": "Prévention et secours", "why": "", "avant": ["Commander des agents de protection civile"], "pendant": ["Faire le lien avec le prestataire prev"], "membres": ["Baptiste"], "ext": ""}, {"role": "Doc", "pole": "Prévention et secours", "why": "", "avant": ["Prévoir une trousse de secours pour la semaine de montage"], "pendant": [], "membres": ["Antoine"], "ext": ""}, {"role": "Respo du pôle", "pole": "Billetterie et cashless", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["TH"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Billetterie et cashless", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Baptiste"], "ext": ""}, {"role": "Billetterie", "pole": "Billetterie et cashless", "why": "", "avant": ["Proposer une stratégie de billetterie pour l'édition du Speed", "Ouvrir et suivre la billetterie en ligne"], "pendant": [], "membres": ["Thomas", "Adrien"], "ext": ""}, {"role": "Cashless", "pole": "Billetterie et cashless", "why": "", "avant": ["Faire le lien avec le service de cashless externe"], "pendant": ["Faire le lien avec le service de cashless externe"], "membres": ["Elise"], "ext": ""}, {"role": "Accueil", "pole": "Billetterie et cashless", "why": "", "avant": ["Communiquer les besoins logistiques pour l'accueil", "Communiquer les besoins bénévoles"], "pendant": ["Assurer l'accueil des festivaliers"], "membres": ["Clémence"], "ext": ""}, {"role": "Banque", "pole": "Billetterie et cashless", "why": "", "avant": ["Communiquer les besoins logistiques pour la banque", "Communiquer les besoins bénévoles"], "pendant": [], "membres": ["Mathieu"], "ext": ""}, {"role": "Respo du pôle", "pole": "Bénévoles", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Roméo"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Bénévoles", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Roméo"], "ext": ""}, {"role": "Planner", "pole": "Bénévoles", "why": "", "avant": ["Faire le planning bénévoles"], "pendant": [], "membres": ["Romain", "Roméo"], "ext": ""}, {"role": "Communiquant", "pole": "Bénévoles", "why": "", "avant": ["Communiquer auprès des bénévoles", "Organiser les rencontres bénévoles annuelles"], "pendant": [], "membres": ["Antonin"], "ext": ""}, {"role": "Merchandiser", "pole": "Bénévoles", "why": "", "avant": ["Commander / faire la demande au merch pour les tee staff et bénévoles"], "pendant": [], "membres": ["Landry"], "ext": ""}, {"role": "Manager", "pole": "Bénévoles", "why": "", "avant": [], "pendant": ["Former et suivre les bénévoles sur son stand"], "membres": ["Roméo", "Corentin"], "ext": ""}, {"role": "Respo du pôle", "pole": "Partenariats", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Elise"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Partenariats", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Sacha", "Mathieu"], "ext": ""}, {"role": "Requin", "pole": "Partenariats", "why": "", "avant": ["Trouver des partenaires pour le Speed Festival", "Créer le dossier de partenariat du Speed Festival"], "pendant": ["Accueillir les partenaires et leur faire passer un bon moment"], "membres": ["Seb"], "ext": ""}, {"role": "Respo du pôle", "pole": "Finances", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": ["Sacha", "Kev"], "ext": ""}, {"role": "Scribe du pôle", "pole": "Finances", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": ["Antonin", "Hugo"], "ext": ""}, {"role": "Requin", "pole": "Finances", "why": "", "avant": ["Trouver des subventions pour le Speed Festival", "Créer le dossier de subvention du Speed Festival"], "pendant": [], "membres": ["Corentin"], "ext": ""}, {"role": "Respo du pôle", "pole": "Déchets", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": [], "ext": ""}, {"role": "Scribe du pôle", "pole": "Déchets", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": [], "ext": ""}, {"role": "Respo du pôle", "pole": "Conformité réglementaire", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": [], "ext": ""}, {"role": "Scribe du pôle", "pole": "Conformité réglementaire", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": [], "ext": ""}, {"role": "Respo du pôle", "pole": "Déco", "why": "", "avant": ["Suivre et arbitrer budget du pôle"], "pendant": [], "membres": [], "ext": ""}, {"role": "Scribe du pôle", "pole": "Déco", "why": "Un pôle qui avance ensemble et a le même niveau d'informations", "avant": [], "pendant": [], "membres": [], "ext": ""}], "poles": [{"famille": "Programmation et univers", "pole": "Artistes", "nouveau": false}, {"famille": "Programmation et univers", "pole": "Communication", "nouveau": false}, {"famille": "Programmation et univers", "pole": "Merch", "nouveau": false}, {"famille": "Expérience festivalier", "pole": "Bar", "nouveau": false}, {"famille": "Expérience festivalier", "pole": "Restauration", "nouveau": true}, {"famille": "Expérience festivalier", "pole": "Camping et after", "nouveau": true}, {"famille": "Expérience festivalier", "pole": "Village et animations", "nouveau": false}, {"famille": "Technique", "pole": "Technique et lieu", "nouveau": false}, {"famille": "Technique", "pole": "Logistique sur place", "nouveau": true}, {"famille": "Technique", "pole": "Déchets", "nouveau": false}, {"famille": "Technique", "pole": "Conformité réglementaire", "nouveau": true}, {"famille": "Technique", "pole": "Déco", "nouveau": false}, {"famille": "Accueil et sécurité", "pole": "Sécurité", "nouveau": false}, {"famille": "Accueil et sécurité", "pole": "Prévention et secours", "nouveau": false}, {"famille": "Accueil et sécurité", "pole": "Billetterie et cashless", "nouveau": false}, {"famille": "Accueil et sécurité", "pole": "Bénévoles", "nouveau": false}, {"famille": "Ressources", "pole": "Partenariats", "nouveau": true}, {"famille": "Ressources", "pole": "Finances", "nouveau": false}]};
+// =====
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MK=Object.keys(MEMBRES);const col=k=>`hsl(${Math.round((MK.indexOf(k)*137.5)%360)} 62% 40%)`;
-const who=r=>(AFFECTATIONS[r.id]||[]).filter(k=>MEMBRES[k]);
-const bubbles=(r,big)=>{const ks=who(r);return ks.length?`<span class="bubs${big?" big":""}">${ks.map(k=>`<button class="bub" data-m="${esc(k)}" style="background:${col(k)}" aria-label="${esc(MEMBRES[k].nom)}">${esc(MEMBRES[k].ini)}</button>`).join("")}</span>`:`<span class="nobody">À attribuer</span>`};
-let S={};let db=null;let shared=false;const LS="speed-orga-v1";
-try{S=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
-const st=id=>S[id]||(S[id]={done:{},todos:[]});
-const items=r=>[...r.avant,...r.pendant];
-function prog(roles){let t=0,d=0;for(const r of roles){const s=S[r.id]||{todos:[]};for(const x of s.todos||[]){t++;if(x.d)d++}}return t?Math.round(100*d/t):0}
-function save(id){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(db){try{db.doc("roles/"+id).set(S[id])}catch(e){}}}
-const GK=Object.keys(GROUPS);
-const ALL=POLES.flatMap(p=>p.roles);
-const findRole=id=>{for(const p of POLES)for(const r of p.roles)if(r.id===id)return[p,r];return null};
-const gstyle=g=>`--gbg:${GROUPS[g].bg};--gfg:${GROUPS[g].fg}`;
+const slug=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
-const opRoles=p=>p.roles.filter(r=>!r.core);
-const nTodo=r=>(S[r.id]&&S[r.id].todos||[]).filter(x=>!x.d).length;
-function route(){const h=decodeURIComponent(location.hash.slice(1));
- if(h.startsWith("groupe-")&&GROUPS[h.slice(7)])return{v:"g",g:h.slice(7)};
- if(h.startsWith("pole-")){const p=POLES.find(p=>p.id===h.slice(5));if(p)return{v:"p",p}}
- if(h.startsWith("role-")){const f=findRole(h.slice(5));if(f)return{v:"p",p:f[0],r:f[1]}}
- return{v:"root"}}
-const crumbs=parts=>`<nav class="crumbs" aria-label="Fil d'Ariane">${parts.map((x,i)=>i<parts.length-1?`<a href="${x[1]}">${esc(x[0])}</a><span class="sep">›</span>`:`<b>${esc(x[0])}</b>`).join("")}</nav>`;
-const tree=(top,cols,cls="")=>`<div class="tree">${top}<div class="kids ${cls}" style="--n:${cols.length}">${cols.join("")}</div></div>`;
-function poleNode(p){const pc=prog(p.roles);return `<div class="node n-pole" role="link" tabindex="0" data-href="#pole-${p.id}" style="${gstyle(p.g)}"><h3>${esc(p.name)}</h3><div class="meta"><span>Respo ${bubbles(p.roles[0])}</span><span>${plural(opRoles(p).length,"rôle")}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}
-function grpNode(k,big){const G=GROUPS[k];const ps=POLES.filter(p=>p.g===k);
- return `<div class="node n-grp${big?" big":""}" role="link" tabindex="0" data-href="#groupe-${k}" style="${gstyle(k)}"><h3>${esc(G.n)}</h3><p>${plural(ps.length,"pôle")}</p></div>`}
-function rootView(){const g=prog(ALL);
- const top=`<div class="node n-root"><h2>Speed Festival</h2><p>${GK.length} groupes · ${POLES.length} pôles · ${ALL.filter(r=>!r.core).length} rôles</p><div class="bar"><i style="width:${g}%"></i></div></div>`;
- const cols=GK.map(k=>`<div class="col">${grpNode(k)}<div class="stack">${POLES.filter(p=>p.g===k).map(poleNode).join("")}</div></div>`);
- return crumbs([["Speed Festival"]])+tree(top,cols)+`<p class="note">Cliquez sur un groupe ou un pôle pour descendre dans la branche. Couleurs reprises de la colonne B du tableau ; noms des groupes provisoires.<br>${shared?"Les to-do sont partagées avec tous ceux qui ouvrent cette page.":"Les to-do sont enregistrées dans ce navigateur uniquement."} Les membres affichés sont un exemple provisoire.</p>`}
-function grpView(k){const ps=POLES.filter(p=>p.g===k);const G=GROUPS[k];
- const top=`<div class="node n-grp big" style="${gstyle(k)}"><h3>${esc(G.n)}</h3><p>${plural(ps.length,"pôle")}</p></div>`;
- const cols=ps.map(p=>`<div class="col">${poleNode(p)}<div class="stack">${opRoles(p).map(r=>`<div class="node n-leaf" role="link" tabindex="0" data-href="#role-${r.id}">${esc(r.name)}</div>`).join("")}</div></div>`);
- return crumbs([["Speed Festival","#vue"],[G.n]])+tree(top,cols)}
-function staff(r,side){const extra=items(r).filter(t=>t!==BUD);
- return `<div class="staff ${side}"><b>${esc(r.name)}</b>${bubbles(r)}${extra.length?`<span class="x2">${extra.map(esc).join(" · ")}</span>`:""}</div>`}
-function roleNode(r){const n=nTodo(r);return `<div class="node n-role" role="button" tabindex="0" data-role="${r.id}"><h3>${esc(r.name)}</h3>${bubbles(r)}${r.why?`<p class="why">${esc(r.why)}</p>`:`<p class="why todo">Raison d'être à écrire</p>`}${n?`<div class="td">${plural(n,"tâche")} en cours</div>`:""}</div>`}
-function poleView(p){const G=GROUPS[p.g];const ops=opRoles(p);const pc=prog(p.roles);
- const w=document.getElementById("main").clientWidth||innerWidth;const n=Math.max(1,Math.min(ops.length,w>=1150?4:w>=900?3:2));
- const per=Math.ceil(ops.length/n);const cols=[];for(let i=0;i<ops.length;i+=per)cols.push(`<div class="col chain">${ops.slice(i,i+per).map(roleNode).join("")}</div>`);
- const [respo,scribe]=p.roles;
- const top=`<div class="head">${staff(respo,"l")}<div class="node n-pole big" style="${gstyle(p.g)}"><h2>${esc(p.name)}</h2><p>${plural(ops.length,"rôle")} · ${pc} % des to-do</p><div class="bar"><i style="width:${pc}%"></i></div></div>${staff(scribe,"r")}</div><div class="staffm">${staff(respo,"")}${staff(scribe,"")}</div>`;
- return `<div style="${gstyle(p.g)}">`+crumbs([["Speed Festival","#vue"],[G.n,"#groupe-"+p.g],[p.name]])+tree(top,cols)+`</div>`}
-function roleHTML(r){const s=st(r.id);const list=arr=>arr.length?`<ul class="redev">${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
- const why=r.why?`<p class="rde">${esc(r.why)}</p>`:`<p class="rde todo">Raison d'être à écrire ensemble</p>`;
- return `<article class="role"><h3 id="sheet-title">${esc(r.name)}</h3>${bubbles(r,1)}${why}
- <div class="sec">Redevabilités avant le Speed</div>${list(r.avant)}<div class="sec">Redevabilités pendant le Speed</div>${list(r.pendant)}
- <div class="sec">To-do</div><ul class="todo-l">${s.todos.map(x=>`<li class="${x.d?"done":""}"><label><input type="checkbox" data-r="${r.id}" data-t="${x.id}" ${x.d?"checked":""}><span>${esc(x.t)}</span></label><button class="del" data-r="${r.id}" data-del="${x.id}" aria-label="Supprimer">✕</button></li>`).join("")}</ul>
- <form class="add" data-r="${r.id}"><input id="add-${r.id}" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche pour ${esc(r.name)}"><button>Ajouter</button></form>
- ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}</article>`}
-function sheetHTML(p,r){return `<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="${gstyle(p.g)}"><button class="x" data-close="1" aria-label="Fermer">✕</button><p class="where"><a href="#groupe-${p.g}">${esc(GROUPS[p.g].n)}</a> › <a href="#pole-${p.id}">${esc(p.name)}</a></p>${roleHTML(r)}</div></div>`}
-function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,p.name,...items(r),...st(r.id).todos.map(x=>x.t),...who(r).map(k=>MEMBRES[k].nom)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
- if(!hits.length)return `<p class="empty">Aucun rôle ne correspond à « ${esc(q)} ».</p>`;
- return crumbs([["Speed Festival","#vue"],[plural(hits.length,"résultat")]])+`<div class="hits">${hits.map(([p,r])=>roleNode(r).replace('<h3>',`<div class="in">${esc(p.name)}</div><h3>`).replace('class="node n-role"',`class="node n-role" style="${gstyle(p.g)}"`)).join("")}</div>`}
-const qi=document.getElementById("q");const main=document.getElementById("main");const sh=document.getElementById("sheet");
-let lastW=0;
-function render(){hidePop();const R=route();const q=qi.value.trim();document.body.classList.toggle("vert",innerWidth<(R.v==="root"&&!q?1150:761));const f=document.activeElement&&document.activeElement.id;
- main.innerHTML=q?searchView(q):R.v==="g"?grpView(R.g):R.v==="p"?poleView(R.p):rootView();
- sh.innerHTML=R.r&&!q?sheetHTML(R.p,R.r):"";document.body.style.overflow=R.r&&!q?"hidden":"";
- if(f&&f.startsWith("add-")){const el=document.getElementById(f);if(el)el.focus()}
- const g=prog(ALL);document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %";lastW=innerWidth}
-function closeSheet(){const R=route();if(R.r)location.hash="pole-"+R.p.id}
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.r||!t.dataset.t)return;const s=st(t.dataset.r);const x=s.todos.find(x=>x.id===t.dataset.t);if(x)x.d=t.checked;save(t.dataset.r);render()});
-document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;const id=f.dataset.r;const inp=f.querySelector("input");const v=inp.value.trim();if(!v)return;
- st(id).todos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,d:false,at:new Date().toLocaleDateString("fr-FR")});inp.value="";save(id);render();const el=document.getElementById("add-"+id);if(el)el.focus()});
-const pop=document.getElementById("pop");
+const isCore=r=>/^(respo|scribe) du (pôle|cercle)$/i.test(r.role.trim());
+const isScribe=r=>/^scribe/i.test(r.role.trim());
+const BUD="suivre et arbitrer budget du pôle";
+const LSD="speed-orga-sheet-v3",LSC="speed-orga-code";
+let DATA=FALLBACK,live=false,ui={pole:null,phase:"tous",confirm:null,adding:false,msg:"",err:false,busy:false};
+try{const c=JSON.parse(localStorage.getItem(LSD)||"null");if(c&&Array.isArray(c.rows)&&SHEET_API)DATA=c}catch(e){}
+const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
+const fc=p=>p===BUREAU?"#111":FAMILLES[famOf(p)]||"#d4d4d8";
+const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
+const ini=n=>{const w=n.trim().split(/[\s-]+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return Math.round(h*137.5)%360};
+const bubbles=r=>r.membres&&r.membres.length?`<span class="bubs">${r.membres.map(n=>`<button class="bub" data-m="${esc(n)}" style="background:hsl(${hue(n)} 60% 40%)" aria-label="${esc(n)}">${esc(ini(n))}</button>`).join("")}</span>`:`<span class="nobody">Personne pour l'instant</span>`;
+const isNewRole=r=>/\(nouveau\)|^nouveau/i.test(r.role);
+function tree(){const fams=Object.keys(FAMILLES);const extra=[...new Set(DATA.poles.map(p=>p.famille))].filter(f=>!fams.includes(f));const all=fams.concat(extra).filter(f=>DATA.poles.some(p=>p.famille===f));
+ const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}">${esc(BUREAU)}<small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
+ const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;return `<button class="pb${p.nouveau?" new":""}" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${n?plural(n,"rôle"):"à construire"}</span></button>`}).join("")}</div>`);
+ return `<div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div>`}
+function coreBox(r){const ex=[...r.avant,...r.pendant].filter(t=>t.toLowerCase()!==BUD);return `<div class="c"><b>${esc(r.role)}</b>${bubbles(r)}${ex.length?`<span class="x2">${ex.map(esc).join(" · ")}</span>`:""}</div>`}
+function roleCard(r){const a=r.avant.length,p=r.pendant.length;const ph=ui.phase;const hide=(ph==="avant"&&!a)||(ph==="pendant"&&!p);
+ const list=(arr,none)=>arr.length?`<ul>${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<div class="none">${none}</div>`;
+ const key=r.row||r.role;const conf=ui.confirm===String(key);
+ return `<article class="role${isNewRole(r)?" new":""}${hide?" hide":""}"><div class="rh"><h3>${esc(r.role)}</h3>${a?'<span class="ph a">Avant</span>':""}${p?'<span class="ph p">Pendant</span>':""}${bubbles(r)}</div>
+ ${r.why?`<p class="why">${esc(r.why)}</p>`:`<p class="why todo">Raison d'être à écrire ensemble</p>`}
+ <div class="split${ph!=="tous"?" ph-"+ph:""}"><div class="half a"${ph==="pendant"?' style="opacity:.35"':""}><h4>Avant le Speed</h4>${list(r.avant,"Rien avant")}</div><div class="half p"${ph==="avant"?' style="opacity:.35"':""}><h4>Pendant le Speed</h4>${list(r.pendant,"Rien pendant")}</div></div>
+ ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
+ ${SHEET_API?`<button class="del" data-del="${esc(String(key))}" aria-label="Supprimer le rôle ${esc(r.role)}">🗑</button>`:""}
+ ${conf?`<div class="confirm">Supprimer « ${esc(r.role)} » du Google Sheet ?<button class="btn red" data-ok="${esc(String(key))}" ${ui.busy?"disabled":""}>Supprimer</button><button class="btn ghost" data-cancel="1">Annuler</button></div>`:""}</article>`}
+function addForm(p){if(!SHEET_API)return `<div class="addbox"><b>Ajouter ou supprimer un rôle</b><p class="hint">Possible dès que l'organigramme est relié au Google Sheet. En attendant, les données affichées sont une copie intégrée.</p></div>`;
+ if(!ui.adding)return `<div class="addbox"><button class="btn" data-addopen="1">+ Ajouter un rôle à ce pôle</button>${ui.msg?`<p class="msg${ui.err?" err":""}">${esc(ui.msg)}</p>`:""}</div>`;
+ let code="";try{code=localStorage.getItem(LSC)||""}catch(e){}
+ return `<form class="addbox form" id="addf"><b>Nouveau rôle dans ${esc(p)}</b>
+ <label>Nom du rôle *<input id="f-role" required maxlength="80"></label>
+ <label>Raison d'être<input id="f-why" maxlength="200"></label>
+ <div class="two"><label>Redevabilités avant le Speed (une par ligne)<textarea id="f-avant"></textarea></label><label>Redevabilités pendant le Speed (une par ligne)<textarea id="f-pendant"></textarea></label></div>
+ <label>Membres (prénoms séparés par des virgules, 3 max)<input id="f-mem"></label>
+ <label>Code d'équipe<input id="f-code" value="${esc(code)}" autocomplete="off"></label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>${ui.busy?"Enregistrement…":"Ajouter au Google Sheet"}</button><button type="button" class="btn ghost" data-addclose="1">Annuler</button></div>
+ ${ui.msg?`<p class="msg${ui.err?" err":""}">${esc(ui.msg)}</p>`:""}</form>`}
+function sheetHTML(p){const rs=rolesOf(p);const core=rs.filter(isCore).sort((a,b)=>isScribe(a)-isScribe(b));const ops=rs.filter(r=>!isCore(r));const meta=DATA.poles.find(q=>q.pole===p);
+ const nA=ops.filter(r=>r.avant.length).length,nP=ops.filter(r=>r.pendant.length).length;
+ return `<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--fc:${fc(p)}">
+ <div class="sh-top"${p===BUREAU?' style="color:#fff"':""}><div class="fam-l">${esc(p===BUREAU?"Tête de l'organigramme":famOf(p))}</div><h2 class="disp" id="sh-t">${esc(p)}</h2>${meta&&meta.nouveau?'<span class="tag">Nouveau pôle</span>':""}<button class="x" data-close="1" aria-label="Fermer">✕</button></div>
+ <div class="sh-body">${core.length?`<div class="core">${core.map(coreBox).join("")}</div>`:""}
+ <div class="ctrl"><b>${plural(ops.length,"rôle")}</b><div class="seg" role="group" aria-label="Moment">${[["tous","Tout"],["avant",`Avant (${nA})`],["pendant",`Pendant (${nP})`]].map(([k,l])=>`<button data-phase="${k}" aria-pressed="${ui.phase===k}">${l}</button>`).join("")}</div></div>
+ <div class="roles">${ops.length?ops.map(roleCard).join(""):`<p class="hint">Aucun rôle pour l'instant dans ce pôle.</p>`}</div>
+ ${addForm(p)}</div></div></div>`}
+const main=document.getElementById("main"),sh=document.getElementById("sheet"),pop=document.getElementById("pop"),syncEl=document.getElementById("sync");
+function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900);main.innerHTML=tree();
+ if(ui.pole&&(ui.pole===BUREAU||DATA.poles.some(q=>q.pole===ui.pole))){const vals={};document.querySelectorAll("#addf input,#addf textarea").forEach(e=>vals[e.id]=e.value);sh.innerHTML=sheetHTML(ui.pole);for(const k in vals){const e=document.getElementById(k);if(e)e.value=vals[k]}document.body.style.overflow="hidden"}else{sh.innerHTML="";document.body.style.overflow=""}}
+function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
+function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
+function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm())}
+async function load(){if(!SHEET_API){setSync("","Données intégrées (Google Sheet pas encore relié)");return}
+ setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
+async function send(body){let code="";const ci=document.getElementById("f-code");if(ci){code=ci.value.trim();try{localStorage.setItem(LSC,code)}catch(e){}}else{try{code=localStorage.getItem(LSC)||""}catch(e){}}
+ ui.busy=true;ui.msg="";render();
+ try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});const d=await r.json();
+  if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;return true}
+ catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
+function open(p){ui.pole=p;ui.phase="tous";ui.confirm=null;ui.adding=false;ui.msg="";render();const s=document.querySelector(".sheet");if(s)s.scrollTop=0;history.replaceState(null,"","#pole-"+slug(p))}
+function close(){ui.pole=null;render();history.replaceState(null,"",location.pathname+location.search)}
 function hidePop(){pop.hidden=true;pop.dataset.m=""}
-function showPop(b){const k=b.dataset.m;const m=MEMBRES[k];if(!m)return;if(pop.dataset.m===k&&!pop.hidden){hidePop();return}
- const rs=[];for(const p of POLES)for(const r of p.roles)if(who(r).includes(k))rs.push(r.name+" ("+p.name+")");
- pop.innerHTML=`<b>${esc(m.nom)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;
- pop.hidden=false;pop.dataset.m=k;const rc=b.getBoundingClientRect();const w=pop.offsetWidth;
- pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
+function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hidePop();return}
+ const rs=DATA.rows.filter(r=>(r.membres||[]).includes(n)).map(r=>r.role+" ("+r.pole+")");
+ pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
+ const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-function activate(el){if(el.dataset.role)location.hash="role-"+el.dataset.role;else if(el.dataset.href){qi.value="";location.hash=el.dataset.href.slice(1)}}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!pop.hidden)hidePop();else closeSheet();return}
- const n=e.target.closest&&e.target.closest(".node[data-href],.node[data-role]");if(n&&e.target===n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();activate(n)}});
+document.addEventListener("click",async e=>{const t=e.target;const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+ if(t.dataset&&t.dataset.close){close();return}
+ const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
+ const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
+ const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
+ if(t.closest("[data-cancel]")){ui.confirm=null;render();return}
+ const ok=t.closest("[data-ok]");if(ok){const r=DATA.rows.find(r=>String(r.row||r.role)===ok.dataset.ok);if(!r)return;if(await send({action:"delete",row:r.row,role:r.role,pole:r.pole})){ui.confirm=null;ui.err=false;ui.msg=`« ${r.role} » supprimé.`;render()}return}
+ if(t.closest("[data-addopen]")){ui.adding=true;ui.msg="";render();const f=document.getElementById("f-role");if(f)f.focus();return}
+ if(t.closest("[data-addclose]")){ui.adding=false;ui.msg="";render();return}});
+document.addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="addf")return;const v=id=>document.getElementById(id).value.trim();const lines=id=>v(id).split("\n").map(s=>s.trim()).filter(Boolean);
+ const role=v("f-role");if(!role){ui.err=true;ui.msg="Donne un nom au rôle.";render();return}
+ const body={action:"add",pole:ui.pole,role,why:v("f-why"),avant:lines("f-avant"),pendant:lines("f-pendant"),membres:v("f-mem").split(",").map(s=>s.trim()).filter(Boolean).slice(0,3)};
+ if(await send(body)){ui.adding=false;ui.err=false;ui.msg=`« ${role} » ajouté au Google Sheet.`;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!pop.hidden)hidePop();else if(ui.pole)close()}});
 document.addEventListener("scroll",hidePop,{passive:true,capture:true});
-document.addEventListener("click",e=>{const bb=e.target.closest(".bub");if(bb){e.preventDefault();e.stopPropagation();showPop(bb);return}if(!e.target.closest("#pop"))hidePop();
- if(e.target.dataset&&e.target.dataset.close){closeSheet();return}
- const d=e.target.closest("[data-del]");if(d){const s=st(d.dataset.r);s.todos=s.todos.filter(x=>x.id!==d.dataset.del);save(d.dataset.r);render();return}
- const n=e.target.closest(".node[data-href],.node[data-role]");if(n)activate(n)});
-qi.addEventListener("input",render);
-let prevPole="";
-window.addEventListener("hashchange",()=>{const R=route();const pk=R.v+(R.p?R.p.id:"")+(R.g||"");if(!R.r&&pk!==prevPole)window.scrollTo(0,0);prevPole=pk;render()});
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{render()},150)});
-render();
-(async()=>{try{if(!window.claude||!window.claude.use)return;db=await window.claude.use("db");if(!db)return;shared=true;
- db.collection("roles").onSnapshot(snap=>{const docs=snap&&snap.docs?snap.docs:Array.isArray(snap)?snap:[];
-  for(const d of docs){const data=typeof d.data==="function"?d.data():(d.data||d);const id=d.id;if(id&&data)S[id]={done:data.done||{},todos:Array.isArray(data.todos)?data.todos:[]}}
-  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  const a=document.activeElement;if(!(a&&a.id&&a.id.startsWith("add-")&&a.value))render()})}catch(e){db=null}})();
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+const h=location.hash.slice(1);if(h.startsWith("pole-")){const p=[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5));if(p)ui.pole=p}
+render();load();
 }
 </script>
 </body>

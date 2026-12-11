@@ -1,23 +1,14 @@
 # Organigramme du Speed Festival
 
-Outil de visualisation de l'organisation interne du Speed Festival (V1), présenté en organigramme.
+Organigramme interactif de l'organisation interne du Speed Festival : le bureau et comité de pilotage, les 5 familles de pôles et leurs pôles (les nouveaux en orange).
 
-Navigation de branche en branche : Speed Festival › groupe thématique › pôle › fiche d'un rôle. Chaque niveau a sa propre adresse (`#groupe-…`, `#pole-…`, `#role-…`), on peut donc partager le lien d'une branche.
+- Clic sur un pôle : ses rôles, la raison d'être et les redevabilités, séparées **avant** et **pendant** le Speed (filtre Tout / Avant / Pendant)
+- Respo et Scribe du pôle en encadrés compacts (qui s'en occupe + redevabilités spécifiques)
+- Membres en bulles d'initiales, clic = nom et rôles de la personne
+- Ajout et suppression de rôles, écrits directement dans le Google Sheet
 
-- Les pôles, regroupés par thème (couleurs reprises du tableau « Rôles et redevabilités - STAFF Speed »)
-- Respo du pôle et Scribe du pôle en bandeau compact (qui s'en occupe + redevabilités spécifiques)
-- Membres de chaque rôle en bulles d'initiales, clic = nom et rôles de la personne
-- Pour chaque rôle : raison d'être, redevabilités avant et pendant le Speed (texte), petite to-do
-- Avancement par pôle et global, calculé sur les to-do cochées
+## Lien avec le Google Sheet
+
+Le Google Sheet « Rôles et redevabilités - STAFF Speed » est la référence. L'installation du petit script Google est décrite dans [apps-script/README.md](apps-script/README.md). Tant que l'adresse du script (`SHEET_API` en haut du script de `index.html`) est vide, la page affiche une copie intégrée, en lecture seule.
 
 Une seule page : `index.html`, sans dépendance ni build. Publiée avec GitHub Pages.
-
-**Limite de la V1** : les cases cochées et les to-do sont enregistrées dans le navigateur de chacun (localStorage), elles ne sont pas partagées entre personnes. Le partage et la connexion des membres viendront en V2 avec une base de données.
-
-## Mettre à jour les données
-
-Tout est en haut du script dans `index.html` :
-
-- `MEMBRES` : la liste des personnes (`ini` = initiales de la bulle, `nom` = nom affiché au clic)
-- `AFFECTATIONS` : qui est sur quel rôle, par identifiant de rôle (`pole--role`). **L'attribution actuelle est un exemple provisoire.**
-- `RAW` : les pôles, rôles, raisons d'être et redevabilités
