@@ -246,6 +246,15 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 #f1 .glass .shd{fill:rgb(255 255 255 / .28);stroke:rgb(20 20 25 / .5);stroke-width:1}
 #chill{position:fixed;left:50%;bottom:14px;width:min(470px,94vw);z-index:50;pointer-events:none;filter:drop-shadow(0 10px 18px rgb(0 0 0 / .18))}
 #chill svg{display:block;width:100%;height:auto;overflow:visible}
+.donebtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .1s,background .15s}
+.donebtn:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ink)}.donebtn:active{transform:translateY(1px);box-shadow:none}
+.donebtn .box{width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}
+.donebtn.on{background:#16a34a;border-color:#0f7a35;color:#fff}.donebtn.on:hover{box-shadow:0 3px 0 #0f7a35}
+.donebtn.pend{background:var(--card);color:var(--mut);border-color:var(--line);cursor:progress}
+.donebtn .spin{width:14px;height:14px;border:2.5px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.donebtn.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.derr{margin-top:6px;font-size:13px;font-weight:600;color:#b91c1c}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -343,6 +352,10 @@ const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.",
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 function inDays(d){const n=Math.round((d-today())/864e5);return n===0?"aujourd'hui":n===1?"demain":n>0?`dans ${n} jours`:n===-1?"hier":`il y a ${-n} jours`}
+function doneBtn(d){const pend=ui.dpending===d.id,just=ui.djust===d.id;
+ if(pend)return `<button class="donebtn pend" disabled aria-busy="true"><span class="spin"></span>Enregistrement…</button>`;
+ return d.fait?`<button class="donebtn on${just?" pop":""}" data-dfait="${esc(d.id)}" data-v="0" aria-pressed="true" title="Cliquer pour la remettre à faire" ${ui.dpending?"disabled":""}>✓ Fait</button>`
+  :`<button class="donebtn${just?" pop":""}" data-dfait="${esc(d.id)}" data-v="1" aria-pressed="false" title="Cliquer quand c'est fait" ${ui.dpending?"disabled":""}><span class="box"></span>À faire</button>`}
 const isLate=d=>{const dt=pd(d.date);return !!dt&&dt<today()&&!d.fait};
 function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));const t=today();
  const items=ds.map(d=>{const dt=pd(d.date);const past=dt&&dt<t;const conf=ui.dconfirm===d.id;const lt=isLate(d);const ed=ui.dedit===d.id&&SHEET_API;
@@ -351,8 +364,9 @@ function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p)
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>Enregistrer</button><button type="button" class="btn ghost" data-eclose="1">Annuler</button></div></form>`
    :`<div class="ti">${esc(d.titre)}${d.fait?' <span class="okb">✓ Fait</span>':""}${lt?' <span class="late">⚠️ En retard</span>':""}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}${d.roles&&d.roles.length?`<div class="rl">${d.roles.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
   ${conf?`<div class="confirm">Supprimer cette deadline ?<button class="btn red" data-dok="${esc(d.id)}" ${ui.busy?"disabled":""}>Supprimer</button><button class="btn ghost" data-dcancel="1">Annuler</button></div>`:""}`;
-  const acts=SHEET_API&&!ed?`<div class="dact"><label class="fait" title="Marquer comme fait"><input type="checkbox" data-dfait="${esc(d.id)}"${d.fait?" checked":""} ${ui.busy?"disabled":""}> Fait</label><button class="rx" style="opacity:1" data-dedit="${esc(d.id)}" aria-label="Modifier la deadline ${esc(d.titre)}" title="Modifier">✎</button><button class="rx" style="opacity:1" data-ddel="${esc(d.id)}" aria-label="Supprimer la deadline ${esc(d.titre)}" title="Supprimer">✕</button></div>`:"<span></span>";
-  return `<div class="d${d.fait?" done":lt?" lated":past?" past":""}${ui.focusDl===d.id?" hl":""}" id="dl-${esc(d.id)}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div>${body}</div>${acts}</div>`}).join("");
+  const acts=SHEET_API&&!ed?`<div class="dact">${doneBtn(d)}<button class="rx" style="opacity:1" data-dedit="${esc(d.id)}" aria-label="Modifier la deadline ${esc(d.titre)}" title="Modifier">✎</button><button class="rx" style="opacity:1" data-ddel="${esc(d.id)}" aria-label="Supprimer la deadline ${esc(d.titre)}" title="Supprimer">✕</button></div>`:"<span></span>";
+  const er=ui.derr&&ui.derr.id===d.id?`<div class="derr" role="alert">⚠️ Pas enregistré : ${esc(ui.derr.msg)}</div>`:"";
+  return `<div class="d${d.fait?" done":lt?" lated":past?" past":""}${ui.focusDl===d.id?" hl":""}" id="dl-${esc(d.id)}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div>${body}${er}</div>${acts}</div>`}).join("");
  const form=!SHEET_API?"":ui.dadding?`<form class="dform" id="dform"><div class="row"><label class="form" style="margin:0">Date *<input type="date" id="d-date" required></label><label class="form" style="margin:0">Intitulé *<input type="text" id="d-titre" required maxlength="120" placeholder="Ex. : contrats artistes signés"></label></div>
   <div><div class="hint" style="margin:0 0 6px">Rôles concernés</div><div class="picks">${rs.map((r,i)=>`<label><input type="checkbox" id="d-r${i}" value="${esc(r.role)}">${esc(r.role)}</label>`).join("")}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>Ajouter la deadline</button><button type="button" class="btn ghost" data-dclose="1">Annuler</button></div></form>`:`<button class="radd" style="color:var(--ink)" data-dopen="1">+ Ajouter une deadline</button>`;
@@ -545,7 +559,7 @@ function crash(o,ix,iy,W,H){const R=Math.random,TAU=Math.PI*2;
  setTimeout(()=>o.remove(),hold+1700)}
 window.f1Start=f1Start;
 function fromHash(){const hf=decodeURIComponent(location.hash.slice(1));const [h,sub]=hf.split("/");const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
- Object.assign(ui,{dedit:null,focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
+ Object.assign(ui,{derr:null,dpending:null,djust:null,dedit:null,focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
 function open(p){location.hash="pole-"+slug(p)}
 function close(){if(ui.pole)location.hash=""}
 window.addEventListener("hashchange",()=>{fromHash();render();window.scrollTo(0,0);focusDl()});
@@ -555,7 +569,10 @@ function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hideP
  pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+document.addEventListener("click",async e=>{const t=e.target;{const fb=t.closest("button[data-dfait]");if(fb){if(ui.dpending)return;const fx=fb.dataset.dfait,v=fb.dataset.v==="1";const d=(DATA.deadlines||[]).find(x=>x.id===fx);
+ ui.dpending=fx;ui.derr=null;ui.djust=null;render();const ok=await send({action:"doneDeadline",id:fx,fait:v});ui.dpending=null;
+ if(ok){ui.err=false;ui.msg="";ui.djust=fx;render();setTimeout(()=>{if(ui.djust===fx){ui.djust=null}},900);if(v)chillOut()}
+ else{const m=/Action inconnue/.test(ui.msg)?"le script Google n'est pas à jour.":/code/i.test(ui.msg)?"code d'équipe incorrect (champ en haut de la page).":ui.msg.replace(/^Échec : /,"");ui.derr={id:fx,msg:m};ui.msg="";render()}return}}{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
  const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
  const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
  const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
@@ -573,7 +590,7 @@ document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest(
  const dd=t.closest("[data-ddel]");if(dd){ui.dconfirm=dd.dataset.ddel;render();return}
  if(t.closest("[data-dcancel]")){ui.dconfirm=null;render();return}
  const dok=t.closest("[data-dok]");if(dok){if(await send({action:"delDeadline",id:dok.dataset.dok})){ui.dconfirm=null;ui.msg="Deadline supprimée.";render()}return}});
-document.addEventListener("change",async e=>{const fx=e.target.dataset&&e.target.dataset.dfait;if(fx){const v=e.target.checked;const d=(DATA.deadlines||[]).find(x=>x.id===fx);if(await send({action:"doneDeadline",id:fx,fait:v})){ui.msg=v?`Bravo, « ${d?d.titre:""} » est faite !`:"Deadline remise à faire.";render();if(v)chillOut()}else{if(/Action inconnue/.test(ui.msg)){ui.msg="Le script Google n'est pas encore à jour : recolle le nouveau Code.gs et redéploie une nouvelle version.";render()}}return}const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
+document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
 document.addEventListener("input",e=>{if(e.target.id==="code"){try{localStorage.setItem(LSC,e.target.value.trim())}catch(x){}}});
 document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target;
  if(F.classList.contains("rform")){const v=F.querySelector("input").value.trim();if(!v)return;const r=DATA.rows.find(r=>String(r.row||r.role)===F.dataset.rk);if(!r)return;
