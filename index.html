@@ -205,6 +205,10 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .plan .mk.past{opacity:.45}.plan .mk.past i{background:var(--line)}
 .plan .mk b{font-weight:700}
 .dsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:4px 0 6px}
+.plan a.mk{color:inherit;text-decoration:none;cursor:pointer}.plan a.mk:hover span{text-decoration:underline}
+.d.dgo{cursor:pointer;border-radius:8px}.d.dgo:hover{background:var(--card)}
+.d.hl{animation:hl 2.4s ease-out;border-radius:8px}
+@keyframes hl{0%,40%{background:color-mix(in srgb,var(--fc,#ff0) 45%,transparent);box-shadow:0 0 0 2px #111}100%{background:transparent;box-shadow:none}}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -304,7 +308,7 @@ const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 function inDays(d){const n=Math.round((d-today())/864e5);return n===0?"aujourd'hui":n===1?"demain":n>0?`dans ${n} jours`:n===-1?"hier":`il y a ${-n} jours`}
 function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));const t=today();
  const items=ds.map(d=>{const dt=pd(d.date);const past=dt&&dt<t;const conf=ui.dconfirm===d.id;
-  return `<div class="d${past?" past":""}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}${d.roles&&d.roles.length?`<div class="rl">${d.roles.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
+  return `<div class="d${past?" past":""}${ui.focusDl===d.id?" hl":""}" id="dl-${esc(d.id)}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}${d.roles&&d.roles.length?`<div class="rl">${d.roles.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
   ${conf?`<div class="confirm">Supprimer cette deadline ?<button class="btn red" data-dok="${esc(d.id)}" ${ui.busy?"disabled":""}>Supprimer</button><button class="btn ghost" data-dcancel="1">Annuler</button></div>`:""}</div>${SHEET_API?`<button class="rx" style="opacity:1" data-ddel="${esc(d.id)}" aria-label="Supprimer la deadline ${esc(d.titre)}">✕</button>`:"<span></span>"}</div>`}).join("");
  const form=!SHEET_API?"":ui.dadding?`<form class="dform" id="dform"><div class="row"><label class="form" style="margin:0">Date *<input type="date" id="d-date" required></label><label class="form" style="margin:0">Intitulé *<input type="text" id="d-titre" required maxlength="120" placeholder="Ex. : contrats artistes signés"></label></div>
   <div><div class="hint" style="margin:0 0 6px">Rôles concernés</div><div class="picks">${rs.map((r,i)=>`<label><input type="checkbox" id="d-r${i}" value="${esc(r.role)}">${esc(r.role)}</label>`).join("")}</div></div>
@@ -312,6 +316,7 @@ function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p)
  const prow=[...rs.filter(r=>ds.some(d=>(d.roles||[]).includes(r.role))).map(r=>({label:r.role,color:fc(p),items:ds.filter(d=>(d.roles||[]).includes(r.role))}))];const nor=ds.filter(d=>!(d.roles||[]).length);if(nor.length)prow.push({label:"Tout le pôle",color:fc(p),items:nor});
  return `<section class="dl"><h3 class="disp">Grandes deadlines</h3>${ds.length?`${planning(prow)}<div class="dsub">Détail</div><div class="dlist">${items}</div>`:`<p class="hint" style="margin:0">Aucune deadline pour l'instant.</p>`}${form}</section>`}
 const DF={pole:"",from:"",to:""};
+const dlHref=d=>"#pole-"+slug(d.pole)+"/dl-"+encodeURIComponent(d.id);
 function dfBar(shown,total){const fams=[...new Set(DATA.poles.map(p=>p.famille))];
  const opts=`<option value="">Tous les pôles</option><option value="${esc(BUREAU)}"${DF.pole===BUREAU?" selected":""}>${esc(BUREAU)}</option>`+fams.map(f=>`<optgroup label="${esc(f)}">${DATA.poles.filter(p=>p.famille===f).map(p=>`<option value="${esc(p.pole)}"${DF.pole===p.pole?" selected":""}>${esc(p.pole)}</option>`).join("")}</optgroup>`).join("");
  const on=DF.pole||DF.from||DF.to;
@@ -326,7 +331,7 @@ function planning(rows){const ds=rows.flatMap(r=>r.items).filter(d=>pd(d.date));
  const now=`<div class="now" style="left:${x(t)}px"></div>`;
  const body=rows.map(r=>{const its=r.items.filter(d=>pd(d.date)).sort((a,b)=>a.date.localeCompare(b.date));const lanes=[];
   const mk=its.map(d=>{const dt=pd(d.date);const px=x(dt);const w=Math.min(String(d.titre).length*6.6+40,200);let l=lanes.findIndex(e=>e<px-8);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=px+w;
-   return `<div class="mk${dt<t?" past":""}" style="left:${px}px;top:${6+l*26}px;--fc:${fc(d.pole)}" title="${esc(dt.getDate()+" "+MOIS[dt.getMonth()]+" · "+d.titre+(d.roles&&d.roles.length?" · "+d.roles.join(", "):""))}"><i></i><span><b>${dt.getDate()}</b> ${esc(d.titre)}</span></div>`}).join("");
+   return `<a class="mk${dt<t?" past":""}" href="${dlHref(d)}" style="left:${px}px;top:${6+l*26}px;--fc:${fc(d.pole)}" title="${esc(dt.getDate()+" "+MOIS[dt.getMonth()]+" · "+d.titre+(d.roles&&d.roles.length?" · "+d.roles.join(", "):""))}"><i></i><span><b>${dt.getDate()}</b> ${esc(d.titre)}</span></a>`}).join("");
   const h=Math.max(1,lanes.length)*26+10;
   return `<div class="pl" style="--fc:${r.color}">${r.color?"<i></i>":""}${r.href?`<a href="${r.href}">${esc(r.label)}</a>`:esc(r.label)}</div><div class="tr" style="width:${W}px;height:${h}px;--mw:${MW}px">${now}${mk}</div>`}).join("");
  return `<div class="plan" data-sl="${Math.max(0,x(t)-60)}"><div class="pg"><div class="pl hd">${MOIS_L[start.getMonth()]===MOIS_L[t.getMonth()]?"":""}</div><div class="tr mh" style="width:${W}px;--mw:${MW}px">${mh}<div class="now" style="left:${x(t)}px"><b>Aujourd'hui</b></div></div>${body}</div></div>`}
@@ -334,7 +339,7 @@ function allDeadlinesView(){const t=today();const all=DATA.deadlines||[];
  const keep=d=>(!DF.pole||d.pole===DF.pole)&&(!DF.from||(d.date&&d.date>=DF.from))&&(!DF.to||(d.date&&d.date<=DF.to));
  const f=all.filter(keep);const ds=f.filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const up=ds.filter(d=>pd(d.date)>=t),past=ds.filter(d=>pd(d.date)<t).reverse(),nod=f.filter(d=>!d.date);
- const item=(d,isPast)=>{const dt=pd(d.date);return `<div class="d${isPast?" past":""}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}<div class="rl"><a class="pchip" style="--fc:${fc(d.pole)}" href="#pole-${slug(d.pole)}">${esc(d.pole)}</a>${(d.roles||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div></div></div>`};
+ const item=(d,isPast)=>{const dt=pd(d.date);return `<div class="d dgo${isPast?" past":""}" data-go="${dlHref(d)}" title="Ouvrir dans la page du pôle"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}<div class="rl"><a class="pchip" style="--fc:${fc(d.pole)}" href="#pole-${slug(d.pole)}">${esc(d.pole)}</a>${(d.roles||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div></div></div>`};
  const byMonth=list=>{let last="",out="";for(const d of list){const dt=pd(d.date);const k=MOIS_L[dt.getMonth()]+" "+dt.getFullYear();if(k!==last){if(last)out+="</div>";out+=`<div class="mo">${k}</div><div class="dlist">`;last=k}out+=item(d,false)}return out+(last?"</div>":"")};
  return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a><span>›</span><b>Toutes les deadlines</b></nav>
  ${dfBar(f.length,all.length)}
@@ -366,28 +371,29 @@ function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900
  else if(ui.view==="deadlines")main.innerHTML=allDeadlinesView();
  else main.innerHTML=tree();
  document.querySelectorAll(".plan[data-sl]").forEach(e=>{e.scrollLeft=+e.dataset.sl})}
+function focusDl(){if(!ui.focusDl)return;const el=document.getElementById("dl-"+ui.focusDl);if(el)el.scrollIntoView({block:"center"})}
 function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
 function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
 function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm())}
 async function load(){if(!SHEET_API){setSync("","Données intégrées (Google Sheet pas encore relié)");return}
- setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
+ setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render();focusDl()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
 async function send(body){const ci=document.getElementById("code");const code=ci?ci.value.trim():getCode();try{localStorage.setItem(LSC,code)}catch(e){}
  ui.busy=true;ui.msg="";render();
  try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});const d=await r.json();
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
  catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
-function fromHash(){const h=decodeURIComponent(location.hash.slice(1));const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
- Object.assign(ui,{view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
+function fromHash(){const hf=decodeURIComponent(location.hash.slice(1));const [h,sub]=hf.split("/");const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
+ Object.assign(ui,{focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
 function open(p){location.hash="pole-"+slug(p)}
 function close(){if(ui.pole)location.hash=""}
-window.addEventListener("hashchange",()=>{fromHash();render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{fromHash();render();window.scrollTo(0,0);focusDl()});
 function hidePop(){pop.hidden=true;pop.dataset.m=""}
 function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hidePop();return}
  const rs=DATA.rows.filter(r=>(r.membres||[]).includes(n)).map(r=>r.role+" ("+r.pole+")");
  pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
  const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
  const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
  const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
@@ -418,7 +424,7 @@ document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!pop.hidden)hidePop();else if(ui.radd||ui.dadding||ui.adding){ui.radd=null;ui.dadding=false;ui.adding=false;render()}else if(ui.pole)close()}});
 document.addEventListener("scroll",hidePop,{passive:true,capture:true});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
-fromHash();render();load();
+fromHash();render();focusDl();load();
 }
 </script>
 </body>
