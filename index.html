@@ -184,7 +184,7 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .dfil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0 0 16px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
 .dfil label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}
 .dfil select,.dfil input{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);color:var(--ink);font-size:16px;min-height:42px}
-.dfil select{min-width:220px}
+.dfil select[data-df=pole]{min-width:220px}
 .dfil .cnt2{margin-left:auto;font-size:13px;color:var(--mut);align-self:center}
 @media(max-width:640px){.dfil label{flex:1 1 140px}.dfil select{min-width:0;width:100%}.dfil .cnt2{margin-left:0;flex-basis:100%}}
 .plan{overflow-x:auto;margin:0 0 14px;border:1.5px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
@@ -244,6 +244,8 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 #f1 .glass .ray,#f1 .glass .ring{fill:none;stroke:rgb(20 20 25 / .78);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(1px 1px 0 rgb(255 255 255 / .9))}
 #f1 .glass .ring{stroke-width:1.2}
 #f1 .glass .shd{fill:rgb(255 255 255 / .28);stroke:rgb(20 20 25 / .5);stroke-width:1}
+#chill{position:fixed;left:50%;bottom:14px;width:min(470px,94vw);z-index:50;pointer-events:none;filter:drop-shadow(0 10px 18px rgb(0 0 0 / .18))}
+#chill svg{display:block;width:100%;height:auto;overflow:visible}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -356,12 +358,12 @@ function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p)
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>Ajouter la deadline</button><button type="button" class="btn ghost" data-dclose="1">Annuler</button></div></form>`:`<button class="radd" style="color:var(--ink)" data-dopen="1">+ Ajouter une deadline</button>`;
  const prow=[...rs.filter(r=>ds.some(d=>(d.roles||[]).includes(r.role))).map(r=>({label:r.role,color:fc(p),items:ds.filter(d=>(d.roles||[]).includes(r.role))}))];const nor=ds.filter(d=>!(d.roles||[]).length);if(nor.length)prow.push({label:"Tout le pôle",color:fc(p),items:nor});
  return `<section class="dl"><h3 class="disp">Grandes deadlines</h3>${ds.length?`${planning(prow)}<div class="dsub">Détail</div><div class="dlist">${items}</div>`:`<p class="hint" style="margin:0">Aucune deadline pour l'instant.</p>`}${form}</section>`}
-const DF={pole:"",from:"",to:""};
+const DF={pole:"",from:"",to:"",etat:""};
 const dlHref=d=>"#pole-"+slug(d.pole)+"/dl-"+encodeURIComponent(d.id);
 function dfBar(shown,total){const fams=[...new Set(DATA.poles.map(p=>p.famille))];
  const opts=`<option value="">Tous les pôles</option><option value="${esc(BUREAU)}"${DF.pole===BUREAU?" selected":""}>${esc(BUREAU)}</option>`+fams.map(f=>`<optgroup label="${esc(f)}">${DATA.poles.filter(p=>p.famille===f).map(p=>`<option value="${esc(p.pole)}"${DF.pole===p.pole?" selected":""}>${esc(p.pole)}</option>`).join("")}</optgroup>`).join("");
- const on=DF.pole||DF.from||DF.to;
- return `<div class="dfil" role="search" aria-label="Filtrer les deadlines"><label>Pôle<select data-df="pole">${opts}</select></label><label>Du<input type="date" data-df="from" value="${esc(DF.from)}"></label><label>Au<input type="date" data-df="to" value="${esc(DF.to)}"></label>${on?`<button class="btn ghost" data-dfreset="1">Effacer les filtres</button>`:""}<span class="cnt2">${shown} / ${total} deadline${total>1?"s":""}</span></div>`}
+ const on=DF.pole||DF.from||DF.to||DF.etat;
+ return `<div class="dfil" role="search" aria-label="Filtrer les deadlines"><label>Pôle<select data-df="pole">${opts}</select></label><label>État<select data-df="etat"><option value=""${DF.etat===""?" selected":""}>Toutes</option><option value="afaire"${DF.etat==="afaire"?" selected":""}>À faire</option><option value="faites"${DF.etat==="faites"?" selected":""}>Faites</option></select></label><label>Du<input type="date" data-df="from" value="${esc(DF.from)}"></label><label>Au<input type="date" data-df="to" value="${esc(DF.to)}"></label>${on?`<button class="btn ghost" data-dfreset="1">Effacer les filtres</button>`:""}<span class="cnt2">${shown} / ${total} deadline${total>1?"s":""}</span></div>`}
 const MOIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 function planning(rows){const ds=rows.flatMap(r=>r.items).filter(d=>pd(d.date));if(!ds.length)return "";
  const t=today();const ts=ds.map(d=>pd(d.date).getTime());const lo=new Date(Math.min(t.getTime(),...ts)),hi=new Date(Math.max(t.getTime(),...ts));
@@ -377,7 +379,7 @@ function planning(rows){const ds=rows.flatMap(r=>r.items).filter(d=>pd(d.date));
   return `<div class="pl" style="--fc:${r.color}">${r.color?"<i></i>":""}${r.href?`<a href="${r.href}">${esc(r.label)}</a>`:esc(r.label)}</div><div class="tr" style="width:${W}px;height:${h}px;--mw:${MW}px">${now}${mk}</div>`}).join("");
  return `<div class="plan" data-sl="${Math.max(0,x(t)-60)}"><div class="pg"><div class="pl hd">${MOIS_L[start.getMonth()]===MOIS_L[t.getMonth()]?"":""}</div><div class="tr mh" style="width:${W}px;--mw:${MW}px">${mh}<div class="now" style="left:${x(t)}px"><b>Aujourd'hui</b></div></div>${body}</div></div>`}
 function allDeadlinesView(){const t=today();const all=DATA.deadlines||[];
- const keep=d=>(!DF.pole||d.pole===DF.pole)&&(!DF.from||(d.date&&d.date>=DF.from))&&(!DF.to||(d.date&&d.date<=DF.to));
+ const keep=d=>(!DF.etat||(DF.etat==="faites")===!!d.fait)&&(!DF.pole||d.pole===DF.pole)&&(!DF.from||(d.date&&d.date>=DF.from))&&(!DF.to||(d.date&&d.date<=DF.to));
  const f=all.filter(keep);const ds=f.filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const up=ds.filter(d=>pd(d.date)>=t),past=ds.filter(d=>pd(d.date)<t).reverse(),nod=f.filter(d=>!d.date);
  const item=(d,isPast)=>{const dt=pd(d.date);return `<div class="d dgo${d.fait?" done":isLate(d)?" lated":isPast?" past":""}" data-go="${dlHref(d)}" title="Ouvrir dans la page du pôle"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}${d.fait?' <span class="okb">✓ Fait</span>':""}${isLate(d)?' <span class="late">⚠️ En retard</span>':""}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}<div class="rl"><a class="pchip" style="--fc:${fc(d.pole)}" href="#pole-${slug(d.pole)}">${esc(d.pole)}</a>${(d.roles||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div></div></div>`};
@@ -425,13 +427,7 @@ async function send(body){const ci=document.getElementById("code");const code=ci
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
  catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
 
-// ===== Départ F1 à chaque nouvelle deadline : feux, puis la monoplace fonce vers l'écran et le brise =====
-function f1Start(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- document.getElementById("f1")?.remove();
- const R=Math.random;const cols=Object.values(FAMILLES).filter(c=>c!=="#d4d4d8");const col=cols[Math.floor(R()*cols.length)];const num=1+Math.floor(R()*99);
- // voiture tuning générique vue de face (aileron, néons, jantes, stickers)
- const neon=["#00e5ff","#ff2bd6","#7cff00","#ffea00"][Math.floor(R()*4)];
- const car=`<svg viewBox="0 0 320 190" aria-hidden="true"><defs>
+function tuningCar(col,neon,num){return `<svg viewBox="0 0 320 190" aria-hidden="true"><defs>
   <filter id="nb" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
   <linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3350"/><stop offset="1" stop-color="#0c0f1a"/></linearGradient>
   <radialGradient id="hl"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfefff"/><stop offset="1" stop-color="#7fd6ff" stop-opacity="0"/></radialGradient></defs>
@@ -455,7 +451,59 @@ function f1Start(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
   <g font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="800" text-anchor="middle">
   <text x="160" y="50" font-size="9" fill="#111">SPEED</text>
   <text x="62" y="92" font-size="13" fill="#111" transform="rotate(-6 62 92)">${num}</text><text x="258" y="92" font-size="13" fill="#111" transform="rotate(6 258 92)">${num}</text></g>
-  <circle cx="37" cy="168" r="12" fill="#e6e8ee" stroke="#111" stroke-width="2"/><path d="M37 168L47.0 168.0 M37 168L42.0 176.7 M37 168L32.0 176.7 M37 168L27.0 168.0 M37 168L32.0 159.3 M37 168L42.0 159.3" stroke="#555" stroke-width="2.5"/><circle cx="37" cy="168" r="3.5" fill="${neon}" stroke="#111" stroke-width="1.5"/><circle cx="283" cy="168" r="12" fill="#e6e8ee" stroke="#111" stroke-width="2"/><path d="M283 168L293.0 168.0 M283 168L288.0 176.7 M283 168L278.0 176.7 M283 168L273.0 168.0 M283 168L278.0 159.3 M283 168L288.0 159.3" stroke="#555" stroke-width="2.5"/><circle cx="283" cy="168" r="3.5" fill="${neon}" stroke="#111" stroke-width="1.5"/></svg>`;
+  <circle cx="37" cy="168" r="12" fill="#e6e8ee" stroke="#111" stroke-width="2"/><path d="M37 168L47.0 168.0 M37 168L42.0 176.7 M37 168L32.0 176.7 M37 168L27.0 168.0 M37 168L32.0 159.3 M37 168L42.0 159.3" stroke="#555" stroke-width="2.5"/><circle cx="37" cy="168" r="3.5" fill="${neon}" stroke="#111" stroke-width="1.5"/><circle cx="283" cy="168" r="12" fill="#e6e8ee" stroke="#111" stroke-width="2"/><path d="M283 168L293.0 168.0 M283 168L288.0 176.7 M283 168L278.0 176.7 M283 168L273.0 168.0 M283 168L278.0 159.3 M283 168L288.0 159.3" stroke="#555" stroke-width="2.5"/><circle cx="283" cy="168" r="3.5" fill="${neon}" stroke="#111" stroke-width="1.5"/></svg>`}
+
+// ===== Deadline faite : le pilote sort de la voiture, s'assoit, ouvre une canette =====
+function chillOut(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ document.getElementById("chill")?.remove();const R=Math.random;
+ const cols=Object.values(FAMILLES).filter(c=>c!=="#d4d4d8");const col=cols[Math.floor(R()*cols.length)];const neon=["#00e5ff","#ff2bd6","#7cff00","#ffea00"][Math.floor(R()*4)];
+ const helmet=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="17" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M${cx-17} ${cy-2} Q${cx} ${cy-20} ${cx+17} ${cy-2}" fill="none" stroke="${col}" stroke-width="5"/><rect x="${cx-12}" y="${cy-2}" width="24" height="9" rx="4" fill="#111"/><rect x="${cx-9}" y="${cy}" width="7" height="3" rx="1.5" fill="${neon}"/>`;
+ const svg=`<svg viewBox="0 0 470 250" aria-hidden="true">
+  <rect x="2" y="66" width="466" height="182" rx="18" fill="var(--bg)" stroke="#111" stroke-width="2.5"/>
+  <path d="M14 236 H456" stroke="#111" stroke-width="2" stroke-dasharray="10 8" opacity=".35"/>
+  <ellipse cx="235" cy="236" rx="215" ry="7" fill="#111" opacity=".10"/>
+  <g class="bubble" opacity="0"><rect x="150" y="6" width="300" height="50" rx="14" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M330 55 L346 78 L352 55" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M331 53 L351 53" stroke="#fff" stroke-width="4"/>
+   <text x="300" y="38" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="800" font-size="21" fill="#111">C'EST BON, J'AI BIEN TRAVAILLÉ !</text></g>
+  <g class="chair" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M322 236 L392 168 M392 236 L322 168" fill="none"/><path d="M318 168 L398 168" stroke-width="6"/><path d="M388 168 L398 104" stroke-width="5"/><rect x="384" y="104" width="22" height="50" rx="4" fill="${neon}" transform="rotate(8 395 129)"/></g>
+  <g class="walker" style="transform:translate(110px,70px);opacity:0"><g class="wbob">
+   <rect x="-11" y="172" width="9" height="62" rx="4" fill="#222"/><rect x="2" y="172" width="9" height="62" rx="4" fill="#222"/>
+   <rect x="-17" y="116" width="34" height="62" rx="11" fill="${col}" stroke="#111" stroke-width="2.5"/><path d="M-17 140 h34" stroke="#111" stroke-width="2"/>
+   <rect x="-25" y="120" width="9" height="44" rx="4" fill="${col}" stroke="#111" stroke-width="2"/><rect x="16" y="120" width="9" height="44" rx="4" fill="${col}" stroke="#111" stroke-width="2"/>
+   ${helmet(0,98)}</g></g>
+  <svg x="6" y="112" width="210" height="125" viewBox="0 0 320 190">${tuningCar(col,neon,1+Math.floor(R()*99)).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>
+  <g class="sitter" opacity="0">
+   <rect x="336" y="150" width="11" height="26" rx="4" fill="#222" transform="rotate(-70 341 156)"/><rect x="352" y="150" width="11" height="26" rx="4" fill="#222" transform="rotate(-70 357 156)"/>
+   <rect x="316" y="160" width="10" height="70" rx="4" fill="#222"/><rect x="332" y="160" width="10" height="70" rx="4" fill="#222"/>
+   <rect x="342" y="104" width="34" height="62" rx="11" fill="${col}" stroke="#111" stroke-width="2.5"/>
+   <rect x="368" y="110" width="9" height="40" rx="4" fill="${col}" stroke="#111" stroke-width="2" transform="rotate(-20 372 112)"/>
+   ${helmet(359,86)}
+   <g class="arm"><rect x="335" y="108" width="9" height="40" rx="4" fill="${col}" stroke="#111" stroke-width="2"/>
+    <g class="can"><rect x="330" y="140" width="16" height="24" rx="3" fill="#d9dde3" stroke="#111" stroke-width="2"/><rect x="330" y="146" width="16" height="10" fill="${neon}"/><rect x="333" y="138" width="10" height="3" rx="1" fill="#999"/></g></g>
+   <g class="pssht" opacity="0"><text x="292" y="128" font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="800" font-size="16" fill="#111" transform="rotate(-12 292 128)">PSSHT !</text>
+    <circle class="f" cx="338" cy="134" r="4" fill="#fff8d6" stroke="#c9b25a"/><circle class="f" cx="333" cy="130" r="3" fill="#fff8d6" stroke="#c9b25a"/><circle class="f" cx="343" cy="129" r="3.5" fill="#fff8d6" stroke="#c9b25a"/><circle class="f" cx="337" cy="125" r="2.5" fill="#fff8d6" stroke="#c9b25a"/></g>
+  </g></svg>`;
+ const o=document.createElement("div");o.id="chill";o.setAttribute("aria-hidden","true");o.innerHTML=svg;document.body.appendChild(o);
+ const q=x=>o.querySelector(x),A=(el,k,opt)=>el.animate(k,{fill:"forwards",...opt});
+ A(o,[{transform:"translate(-50%,110%)",opacity:0},{transform:"translate(-50%,0)",opacity:1}],{duration:450,easing:"cubic-bezier(.2,1.2,.4,1)"});
+ const w=q(".walker"),b=q(".wbob");
+ // sort de la voiture (caché derrière), saute, marche vers la chaise
+ A(w,[{transform:"translate(110px,70px)",opacity:0},{transform:"translate(110px,40px)",opacity:1,offset:.25},{transform:"translate(110px,-14px)",opacity:1,offset:.55},{transform:"translate(110px,0)",opacity:1}],{duration:600,delay:450,easing:"ease-out"});
+ setTimeout(()=>{A(w,[{transform:"translate(110px,0)"},{transform:"translate(330px,0)"}],{duration:1300,easing:"linear"});
+  b.animate([{transform:"translateY(0) rotate(0)"},{transform:"translateY(-6px) rotate(-3deg)"},{transform:"translateY(0) rotate(0)"},{transform:"translateY(-6px) rotate(3deg)"},{transform:"translateY(0) rotate(0)"}],{duration:520,iterations:2.5})},1100);
+ setTimeout(()=>{w.getAnimations().forEach(x=>x.cancel());w.style.opacity="0";A(q(".sitter"),[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"})},2450);
+ setTimeout(()=>{const ps=q(".pssht");A(ps,[{opacity:0},{opacity:1}],{duration:80});
+  ps.querySelectorAll(".f").forEach((f,k)=>A(f,[{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${(k-1.5)*6}px,-26px) scale(1.6)`,opacity:0}],{duration:900,delay:k*60,easing:"ease-out"}));
+  A(ps.querySelector("text"),[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:1000})},2900);
+ setTimeout(()=>{A(q(".bubble"),[{opacity:0,transform:"scale(.6)",transformOrigin:"346px 78px"},{opacity:1,transform:"scale(1.05)",transformOrigin:"346px 78px",offset:.7},{opacity:1,transform:"scale(1)",transformOrigin:"346px 78px"}],{duration:380,easing:"ease-out"})},3300);
+ setTimeout(()=>{const arm=q(".arm");arm.style.transformBox="view-box";arm.style.transformOrigin="340px 110px";
+  arm.animate([{transform:"rotate(0)"},{transform:"rotate(150deg)",offset:.35},{transform:"rotate(150deg)",offset:.65},{transform:"rotate(0)"}],{duration:1300,iterations:2,easing:"ease-in-out"})},3600);
+ setTimeout(()=>{A(o,[{transform:"translate(-50%,0)",opacity:1},{transform:"translate(-50%,40%)",opacity:0}],{duration:500,easing:"ease-in"});setTimeout(()=>o.remove(),520)},6800)}
+window.chillOut=chillOut;
+// ===== Départ F1 à chaque nouvelle deadline : feux, puis la monoplace fonce vers l'écran et le brise =====
+function f1Start(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ document.getElementById("f1")?.remove();
+ const R=Math.random;const cols=Object.values(FAMILLES).filter(c=>c!=="#d4d4d8");const col=cols[Math.floor(R()*cols.length)];const num=1+Math.floor(R()*99);
+ const neon=["#00e5ff","#ff2bd6","#7cff00","#ffea00"][Math.floor(R()*4)];const car=tuningCar(col,neon,num);
  const o=document.createElement("div");o.id="f1";o.setAttribute("aria-hidden","true");
  o.innerHTML=`<div class="gantry">${[0,1,2,3,4].map(()=>`<div class="pod"><div class="lt off"></div><div class="lt r"></div></div>`).join("")}</div><div class="go">C'est parti !</div><div class="car2">${car}</div>`;
  document.body.appendChild(o);const g=o.querySelector(".gantry"),pods=[...o.querySelectorAll(".pod")],c=o.querySelector(".car2"),go=o.querySelector(".go");
@@ -507,7 +555,7 @@ function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hideP
  pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
  const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
  const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
  const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
@@ -525,7 +573,7 @@ document.addEventListener("click",async e=>{const t=e.target;{const g=t.closest(
  const dd=t.closest("[data-ddel]");if(dd){ui.dconfirm=dd.dataset.ddel;render();return}
  if(t.closest("[data-dcancel]")){ui.dconfirm=null;render();return}
  const dok=t.closest("[data-dok]");if(dok){if(await send({action:"delDeadline",id:dok.dataset.dok})){ui.dconfirm=null;ui.msg="Deadline supprimée.";render()}return}});
-document.addEventListener("change",async e=>{const fx=e.target.dataset&&e.target.dataset.dfait;if(fx){const v=e.target.checked;const d=(DATA.deadlines||[]).find(x=>x.id===fx);if(await send({action:"doneDeadline",id:fx,fait:v})){ui.msg=v?`Bravo, « ${d?d.titre:""} » est faite !`:"Deadline remise à faire.";render()}return}const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
+document.addEventListener("change",async e=>{const fx=e.target.dataset&&e.target.dataset.dfait;if(fx){const v=e.target.checked;const d=(DATA.deadlines||[]).find(x=>x.id===fx);if(await send({action:"doneDeadline",id:fx,fait:v})){ui.msg=v?`Bravo, « ${d?d.titre:""} » est faite !`:"Deadline remise à faire.";render();if(v)chillOut()}else{if(/Action inconnue/.test(ui.msg)){ui.msg="Le script Google n'est pas encore à jour : recolle le nouveau Code.gs et redéploie une nouvelle version.";render()}}return}const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
 document.addEventListener("input",e=>{if(e.target.id==="code"){try{localStorage.setItem(LSC,e.target.value.trim())}catch(x){}}});
 document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target;
  if(F.classList.contains("rform")){const v=F.querySelector("input").value.trim();if(!v)return;const r=DATA.rows.find(r=>String(r.row||r.role)===F.dataset.rk);if(!r)return;
