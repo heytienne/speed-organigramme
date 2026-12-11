@@ -172,6 +172,14 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .d .rl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .chip{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--card);border:1px solid var(--line)}
 .d .when{font-size:12px;color:var(--mut)}
+.dlink{display:flex;justify-content:flex-end;margin:-4px 0 14px}
+.dlink a{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 14px;background:var(--bg)}
+.dlink a:hover{box-shadow:0 3px 0 var(--ink)}
+.dlink a span{font-weight:500;color:var(--mut);font-size:13px}
+.mo{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:800;font-size:20px;text-transform:uppercase;margin:14px 0 2px}
+.mo:first-child{margin-top:0}
+.pchip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--fc);color:#111;text-decoration:none;border:1px solid #111}
+.dall .d{grid-template-columns:auto minmax(0,1fr)}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -229,7 +237,8 @@ const isNewRole=r=>/\(nouveau\)|^nouveau/i.test(r.role);
 function tree(){const fams=Object.keys(FAMILLES);const extra=[...new Set(DATA.poles.map(p=>p.famille))].filter(f=>!fams.includes(f));const all=fams.concat(extra).filter(f=>DATA.poles.some(p=>p.famille===f));
  const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}">${esc(BUREAU)}<small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
  const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;const free=rolesOf(p.pole).filter(r=>!(r.membres&&r.membres.length)).length;return `<button class="pb" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${free?`<span title="${plural(free,"rôle")} pas encore pris">⚠️ ${free}</span> · `:""}${n?plural(n,"rôle"):"à construire"}${(DATA.deadlines||[]).some(d=>d.pole===p.pole&&pd(d.date)>=today())?" · ⏱":""}</span></button>`}).join("")}</div>`);
- return `<div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div>`}
+ const nUp=(DATA.deadlines||[]).filter(d=>pd(d.date)>=today()).length;
+ return `<div class="dlink"><a href="#deadlines">⏱ Toutes les deadlines <span>${nUp?nUp+" à venir":"aucune à venir"}</span></a></div><div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div>`}
 function coreBox(r){const ex=[...r.avant,...r.pendant].filter(t=>t.toLowerCase()!==BUD);return `<div class="c"><b>${esc(r.role)}</b>${bubbles(r)}${ex.length?`<span class="x2">${ex.map(esc).join(" · ")}</span>`:""}</div>`}
 function roleCard(r){const a=r.avant.length,p=r.pendant.length;const ph=ui.phase;const hide=(ph==="avant"&&!a)||(ph==="pendant"&&!p);
  const key=String(r.row||r.role);const conf=ui.confirm===key;
@@ -250,6 +259,7 @@ function addForm(p){if(!SHEET_API)return `<div class="addbox"><b>Ajouter ou supp
  <label>Membres (prénoms séparés par des virgules, 3 max)<input id="f-mem"></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>${ui.busy?"Enregistrement…":"Ajouter au Google Sheet"}</button><button type="button" class="btn ghost" data-addclose="1">Annuler</button></div>
  </form>`}
+const MOIS_L=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -262,6 +272,15 @@ function deadlinesHTML(p,rs){const ds=(DATA.deadlines||[]).filter(d=>d.pole===p)
   <div><div class="hint" style="margin:0 0 6px">Rôles concernés</div><div class="picks">${rs.map((r,i)=>`<label><input type="checkbox" id="d-r${i}" value="${esc(r.role)}">${esc(r.role)}</label>`).join("")}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>Ajouter la deadline</button><button type="button" class="btn ghost" data-dclose="1">Annuler</button></div></form>`:`<button class="radd" style="color:var(--ink)" data-dopen="1">+ Ajouter une deadline</button>`;
  return `<section class="dl"><h3 class="disp">Grandes deadlines</h3>${ds.length?`<div class="dlist">${items}</div>`:`<p class="hint" style="margin:0">Aucune deadline pour l'instant.</p>`}${form}</section>`}
+function allDeadlinesView(){const t=today();const ds=(DATA.deadlines||[]).filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const up=ds.filter(d=>pd(d.date)>=t),past=ds.filter(d=>pd(d.date)<t).reverse(),nod=(DATA.deadlines||[]).filter(d=>!d.date);
+ const item=(d,isPast)=>{const dt=pd(d.date);return `<div class="d${isPast?" past":""}"><div class="dt">${dt?`${dt.getDate()}<small>${MOIS[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`:"?"}</div><div><div class="ti">${esc(d.titre)}</div>${dt?`<div class="when">${inDays(dt)}</div>`:""}<div class="rl"><a class="pchip" style="--fc:${fc(d.pole)}" href="#pole-${slug(d.pole)}">${esc(d.pole)}</a>${(d.roles||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div></div></div>`};
+ const byMonth=list=>{let last="",out="";for(const d of list){const dt=pd(d.date);const k=MOIS_L[dt.getMonth()]+" "+dt.getFullYear();if(k!==last){if(last)out+="</div>";out+=`<div class="mo">${k}</div><div class="dlist">`;last=k}out+=item(d,false)}return out+(last?"</div>":"")};
+ return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a><span>›</span><b>Toutes les deadlines</b></nav>
+ <section class="dl dall"><h3 class="disp">Grandes deadlines du Speed</h3>${up.length?byMonth(up):`<p class="hint" style="margin:0">Aucune deadline à venir.</p>`}
+ ${nod.length?`<div class="mo">Sans date</div><div class="dlist">${nod.map(d=>item(d,false)).join("")}</div>`:""}</section>
+ ${past.length?`<section class="dl dall"><h3 class="disp">Déjà passées</h3><div class="dlist">${past.map(d=>item(d,true)).join("")}</div></section>`:""}
+ <p class="hint">Pour ajouter ou supprimer une deadline, ouvre la page du pôle concerné.</p>`}
 function staffBox(r,side){if(!r)return `<div class="staff ${side} empty"><b>${side==="l"?"Respo du pôle":"Scribe du pôle"}</b><span class="nobody">Pas encore dans le tableau</span></div>`;
  const key=String(r.row||r.role);const all=[...r.avant.map((t,i)=>["avant",i,t]),...r.pendant.map((t,i)=>["pendant",i,t])].filter(x=>x[2].toLowerCase()!==BUD);
  return `<div class="staff ${side}"><b>${esc(r.role)}</b>${bubbles(r)}${all.length?`<ul class="sl">${all.map(([ph,i,t])=>`<li><span>${esc(t)}</span>${SHEET_API?`<button class="rx" data-dr="${esc(key)}" data-ph="${ph}" data-i="${i}" aria-label="Supprimer cette redevabilité">✕</button>`:""}</li>`).join("")}</ul>`:""}
@@ -282,6 +301,7 @@ const main=document.getElementById("main"),pop=document.getElementById("pop"),sy
 function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900);
  if(ui.pole&&(ui.pole===BUREAU||DATA.poles.some(q=>q.pole===ui.pole))){const vals={},chk={};document.querySelectorAll("#addf input,#addf textarea,#dform input,.rform input").forEach(e=>{if(e.type==="checkbox")chk[e.id]=e.checked;else vals[e.id]=e.value});
   main.innerHTML=poleView(ui.pole);for(const k in vals){const e=document.getElementById(k);if(e)e.value=vals[k]}for(const k in chk){const e=document.getElementById(k);if(e)e.checked=chk[k]}}
+ else if(ui.view==="deadlines")main.innerHTML=allDeadlinesView();
  else main.innerHTML=tree()}
 function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
 function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
@@ -294,7 +314,7 @@ async function send(body){const ci=document.getElementById("code");const code=ci
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
  catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
 function fromHash(){const h=decodeURIComponent(location.hash.slice(1));const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
- Object.assign(ui,{pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
+ Object.assign(ui,{view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
 function open(p){location.hash="pole-"+slug(p)}
 function close(){if(ui.pole)location.hash=""}
 window.addEventListener("hashchange",()=>{fromHash();render();window.scrollTo(0,0)});
