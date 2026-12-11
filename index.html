@@ -42,7 +42,8 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .pb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--wire);border-radius:9px;padding:10px 12px;min-height:46px;font-size:15px;cursor:pointer}
 .pb:hover{box-shadow:0 3px 0 var(--fc)}
 .pb.new{background:var(--new);color:#111;font-weight:700;border-color:#111}
-.pb .n{font-size:12px;color:var(--mut);white-space:nowrap}
+.pb .n{font-size:12px;color:var(--mut);white-space:nowrap;flex:none}
+.pb>span:first-child{min-width:0;overflow-wrap:anywhere}
 .pb.new .n{color:#3a1500}
 .pb:focus-visible,.boss:focus-visible,.bub:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 .foot{margin-top:30px;background:#111;color:var(--new);border-radius:10px;padding:14px 22px;font-weight:700;font-size:15px}
@@ -183,7 +184,7 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .bubs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
 .bub::after{content:"";position:absolute;inset:-7px}
-.nobody{font-size:12px;color:var(--mut);font-style:italic}
+.nobody{font-size:12px;color:light-dark(#9a3412,#fdba74);font-weight:600}
 #pop{position:fixed;z-index:40;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:14px;display:grid;gap:2px}
 #pop[hidden]{display:none}
 #pop b{font-size:16px}#pop span{opacity:.8}
@@ -223,11 +224,11 @@ const fc=p=>p===BUREAU?"#111":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
 const ini=n=>{const w=n.trim().split(/[\s-]+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return Math.round(h*137.5)%360};
-const bubbles=r=>r.membres&&r.membres.length?`<span class="bubs">${r.membres.map(n=>`<button class="bub" data-m="${esc(n)}" style="background:hsl(${hue(n)} 60% 40%)" aria-label="${esc(n)}">${esc(ini(n))}</button>`).join("")}</span>`:`<span class="nobody">Personne pour l'instant</span>`;
+const bubbles=r=>r.membres&&r.membres.length?`<span class="bubs">${r.membres.map(n=>`<button class="bub" data-m="${esc(n)}" style="background:hsl(${hue(n)} 60% 40%)" aria-label="${esc(n)}">${esc(ini(n))}</button>`).join("")}</span>`:`<span class="nobody" title="Rôle pas encore pris"><span aria-hidden="true">⚠️</span> Personne pour l'instant</span>`;
 const isNewRole=r=>/\(nouveau\)|^nouveau/i.test(r.role);
 function tree(){const fams=Object.keys(FAMILLES);const extra=[...new Set(DATA.poles.map(p=>p.famille))].filter(f=>!fams.includes(f));const all=fams.concat(extra).filter(f=>DATA.poles.some(p=>p.famille===f));
  const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}">${esc(BUREAU)}<small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
- const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;return `<button class="pb" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${n?plural(n,"rôle"):"à construire"}${(DATA.deadlines||[]).some(d=>d.pole===p.pole&&pd(d.date)>=today())?" · ⏱":""}</span></button>`}).join("")}</div>`);
+ const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;const free=rolesOf(p.pole).filter(r=>!(r.membres&&r.membres.length)).length;return `<button class="pb" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${free?`<span title="${plural(free,"rôle")} pas encore pris">⚠️ ${free}</span> · `:""}${n?plural(n,"rôle"):"à construire"}${(DATA.deadlines||[]).some(d=>d.pole===p.pole&&pd(d.date)>=today())?" · ⏱":""}</span></button>`}).join("")}</div>`);
  return `<div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div>`}
 function coreBox(r){const ex=[...r.avant,...r.pendant].filter(t=>t.toLowerCase()!==BUD);return `<div class="c"><b>${esc(r.role)}</b>${bubbles(r)}${ex.length?`<span class="x2">${ex.map(esc).join(" · ")}</span>`:""}</div>`}
 function roleCard(r){const a=r.avant.length,p=r.pendant.length;const ph=ui.phase;const hide=(ph==="avant"&&!a)||(ph==="pendant"&&!p);
