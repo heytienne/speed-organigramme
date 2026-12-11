@@ -69,6 +69,7 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .pnode .cnt{font-size:14px;font-weight:600}
 .pnode .tag,.tag{display:inline-block;background:var(--new);color:#111;font-size:12px;font-weight:700;border:1.5px solid #111;border-radius:999px;padding:1px 10px;margin:2px 0 4px}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%}
+.head.nocore{display:flex;justify-content:center}
 .staff{position:relative;border:1.5px dashed var(--wire);border-radius:12px;padding:10px 12px;background:var(--card);max-width:340px;font-size:14px}
 .staff.l{justify-self:end;margin-right:28px}.staff.r{justify-self:start;margin-left:28px}
 .staff.l::after,.staff.r::after{content:"";position:absolute;top:50%;width:28px;border-top:2px dashed var(--wire)}
@@ -459,7 +460,7 @@ const LSD="speed-orga-sheet-v4",LSC="speed-orga-code";
 let DATA=FALLBACK,live=false,ui={pole:null,phase:"tous",confirm:null,adding:false,msg:"",err:false,busy:false,radd:null,dadding:false,dconfirm:null};
 const getCode=()=>{try{return localStorage.getItem(LSC)||""}catch(e){return ""}};
 try{const c=JSON.parse(localStorage.getItem(LSD)||"null");if(c&&Array.isArray(c.rows)&&SHEET_API)DATA=c}catch(e){}
-if(!(DATA.personnes&&DATA.personnes.length))DATA.personnes=PERSONNES;
+if(!(DATA.personnes&&DATA.personnes.length))DATA.personnes=PERSONNES;DATA.rows=DATA.rows.filter(r=>!isCore(r));
 const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
 const fc=p=>p===BUREAU?"#d9b44a":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
@@ -628,7 +629,7 @@ function poleView(p){const rs=rolesOf(p);const respo=rs.find(r=>isCore(r)&&!isSc
  return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a>${fam?`<span>›</span><span>${esc(fam)}</span>`:""}<span>›</span><b>${esc(p)}</b></nav>
  <div style="--fc:${fc(p)}">${p===BUREAU?versailles():""}${ui.msg?`<div class="flash${ui.err?" err":""}" role="status">${esc(ui.msg)}</div>`:""}
  <div class="ctrl">${SHEET_API&&ME?`<span class="hint" style="margin:0">Tes ajouts seront signés « proposé par ${P(ME)} »</span>`:"<span></span>"}<div class="seg" role="group" aria-label="Moment">${[["tous","Tout"],["avant",`Avant (${nA})`],["pendant",`Pendant (${nP})`]].map(([k,l])=>`<button data-phase="${k}" aria-pressed="${ui.phase===k}">${l}</button>`).join("")}</div></div>
- <div class="tree ptree"><div class="head">${staffBox(respo,"l")}${node}${staffBox(scribe,"r")}</div>
+ <div class="tree ptree"><div class="head nocore">${node}</div>
  ${ops.length?`<div class="kids" style="--n:${cols.length}">${cols.join("")}</div>`:`<p class="hint" style="text-align:center;margin-top:20px">Aucun rôle pour l'instant dans ce pôle.</p>`}</div>
  ${deadlinesHTML(p,rs)}
  ${addForm(p)}</div>`}
@@ -731,7 +732,7 @@ function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900
 function focusDl(){const id=ui.focusDl?"dl-"+ui.focusDl:ui.focusRole?"role-"+ui.focusRole:"";if(!id)return;const el=document.getElementById(id);if(el)el.scrollIntoView({block:"center"})}
 function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
 function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
-function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;if(!(d.personnes&&d.personnes.length))d.personnes=PERSONNES;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm());if(!loginEl.hidden)renderLogin()}
+function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;if(!(d.personnes&&d.personnes.length))d.personnes=PERSONNES;d.rows=d.rows.filter(r=>!isCore(r));DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm());if(!loginEl.hidden)renderLogin()}
 async function load(){if(!SHEET_API){setSync("","Données intégrées (Google Sheet pas encore relié)");return}
  setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render();focusDl()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
 async function send(body){if(!ME){openLogin(false);return false}
