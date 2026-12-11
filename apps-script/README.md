@@ -11,14 +11,14 @@ Le script `Code.gs` s'installe dans le Google Sheet « Rôles et redevabilités 
    - renomme les pôles de la colonne B selon les 5 familles et déplace quelques rôles (voir le tableau plus bas) ;
    - remplace « Scribe du cercle » par « Scribe du pôle » ;
    - ajoute Respo et Scribe aux pôles qui n'en ont pas ;
-   - crée l'onglet **Deadlines** (pôle, date, intitulé, rôles concernés, identifiant).
+   - crée l'onglet **Deadlines** (pôle, date, intitulé, rôles concernés, identifiant, fait).
 4. **Code d'équipe** (protège l'écriture) : roue dentée *Paramètres du projet › Propriétés du script › Ajouter*, nom `CODE`, valeur au choix.
 5. *Déployer › Nouveau déploiement*, type **Application Web** :
    - *Exécuter en tant que* : **Moi**
    - *Qui a accès* : **Tout le monde**
 6. Copie l'URL qui finit par `/exec` et colle-la dans `index.html` à la ligne `const SHEET_API="";` (ou envoie-la à Claude).
 
-Ensuite, le tableau est la référence : toute modification faite dans le Sheet apparaît dans l'organigramme au prochain chargement. Les familles et les pôles se gèrent dans l'onglet **Pôles**. Les membres se saisissent dans les colonnes F à H (un prénom par case). Les redevabilités sont une par ligne dans les cases D (avant) et E (pendant). Les grandes deadlines sont dans l'onglet **Deadlines** : la colonne *Rôles* liste les rôles concernés séparés par des virgules, la colonne *Id* est remplie par le script.
+Ensuite, le tableau est la référence : toute modification faite dans le Sheet apparaît dans l'organigramme au prochain chargement. Les familles et les pôles se gèrent dans l'onglet **Pôles**. Les membres se saisissent dans les colonnes F à H (un prénom par case). Les redevabilités sont une par ligne dans les cases D (avant) et E (pendant). Les grandes deadlines sont dans l'onglet **Deadlines** : la colonne *Rôles* liste les rôles concernés séparés par des virgules, la colonne *Id* est remplie par le script, et la colonne *Fait* contient « oui » quand la deadline est faite (case à cocher dans l'appli).
 
 ## Répartition appliquée par `miseEnPlace`
 

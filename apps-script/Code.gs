@@ -10,7 +10,7 @@
 
 const FEUILLE_ROLES = 'Feuille 1';
 const FEUILLE_POLES = 'Pôles';
-const FEUILLE_DEADLINES = 'Deadlines'; // Pôle | Date | Intitulé | Rôles (séparés par des virgules) | Id
+const FEUILLE_DEADLINES = 'Deadlines'; // Pôle | Date | Intitulé | Rôles (séparés par des virgules) | Id | Fait
 // Colonnes de la feuille des rôles (1 = A)
 const COL = { role: 1, pole: 2, why: 3, avant: 4, pendant: 5, m1: 6, m2: 7, m3: 8, ext: 9 };
 
@@ -61,11 +61,25 @@ function doPost(e) {
       if (!pole || !titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Pôle, date et intitulé obligatoires' });
       const d = date.split('-').map(Number);
       feuilleDeadlines_().appendRow([pole, new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', '), Utilities.getUuid().slice(0, 8)]);
+    } else if (b.action === 'editDeadline' || b.action === 'doneDeadline') {
+      const sd = feuilleDeadlines_();
+      const v = sd.getDataRange().getValues();
+      let r = 0;
+      for (let i = 1; i < v.length; i++) if (String(v[i][4] || 'l' + (i + 1)) === String(b.id)) { r = i + 1; break; }
+      if (!r) return json_({ ok: false, error: 'Deadline introuvable, recharge la page' });
+      if (b.action === 'doneDeadline') {
+        sd.getRange(r, 6).setValue(b.fait ? 'oui' : '');
+      } else {
+        const titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
+        if (!titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Date et intitulé obligatoires' });
+        const d = date.split('-').map(Number);
+        sd.getRange(r, 2, 1, 3).setValues([[new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', ')]]);
+      }
     } else if (b.action === 'delDeadline') {
       const sd = feuilleDeadlines_();
       const v = sd.getDataRange().getValues();
       let trouve = 0;
-      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][4]) === String(b.id)) { sd.deleteRow(i + 1); trouve = 1; break; }
+      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][4] || 'l' + (i + 1)) === String(b.id)) { sd.deleteRow(i + 1); trouve = 1; break; }
       if (!trouve) return json_({ ok: false, error: 'Deadline introuvable, recharge la page' });
     } else {
       return json_({ ok: false, error: 'Action inconnue' });
@@ -110,12 +124,13 @@ function lireTout_() {
     const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
     const dv = sd.getDataRange().getValues();
     for (let i = 1; i < dv.length; i++) {
-      const [pole, date, titre, roles, id] = dv[i];
+      const [pole, date, titre, roles, id, fait] = dv[i];
       if (!String(pole).trim() || !String(titre).trim()) continue;
       deadlines.push({
         id: String(id || 'l' + (i + 1)), pole: String(pole).trim(), titre: String(titre).trim(),
         date: date instanceof Date ? Utilities.formatDate(date, tz, 'yyyy-MM-dd') : String(date || '').trim(),
         roles: String(roles || '').split(',').map((x) => x.trim()).filter(String),
+        fait: /^(oui|x|vrai|true|1|fait)$/i.test(String(fait === true ? 'oui' : fait || '').trim()),
       });
     }
   }
@@ -136,9 +151,10 @@ function feuilleDeadlines_() {
   let sd = ss.getSheetByName(FEUILLE_DEADLINES);
   if (!sd) {
     sd = ss.insertSheet(FEUILLE_DEADLINES);
-    sd.getRange(1, 1, 1, 5).setValues([['Pôle', 'Date', 'Intitulé', 'Rôles', 'Id']]).setFontWeight('bold');
+    sd.getRange(1, 1, 1, 6).setValues([['Pôle', 'Date', 'Intitulé', 'Rôles', 'Id', 'Fait']]).setFontWeight('bold');
     sd.getRange('B:B').setNumberFormat('dd/mm/yyyy');
   }
+  if (String(sd.getRange(1, 6).getValue()).trim() !== 'Fait') sd.getRange(1, 6).setValue('Fait').setFontWeight('bold');
   return sd;
 }
 
