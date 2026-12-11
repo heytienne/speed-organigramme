@@ -423,6 +423,21 @@ body.locked{overflow:hidden}
 .vbtn.done{background:#fffaf0}
 .vnote{margin:10px 0 0;font-size:13px;color:#7a5a12}
 @media (max-width:560px){.vin{padding:26px 12px 22px}.vc{font-size:22px}.vface::before{font-size:24px;top:-18px}.vmid{font-size:30px}}
+
+/* ===== animation « président du monde » ===== */
+#bouffon{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a1f05,#0b0904 70%);color:#fff;cursor:pointer;animation:bfIn .25s ease-out}
+@keyframes bfIn{from{opacity:0}}
+#bouffon .stage{position:absolute;inset:0;display:grid;place-items:center}
+#bouffon .rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgb(248 227 143 / .16) 0 8deg,transparent 8deg 20deg);animation:bfSpin 14s linear infinite}
+@keyframes bfSpin{to{transform:rotate(360deg)}}
+#bouffon .clap{font-size:min(42vmin,340px);line-height:1;filter:drop-shadow(0 20px 40px rgb(0 0 0 / .5))}
+#bouffon .ring{position:absolute;width:30vmin;height:30vmin;border-radius:50%;border:6px solid #f8e38f;opacity:0}
+#bouffon .bang{position:absolute;font:900 min(9vmin,72px)/1 "Barlow Condensed",Impact,sans-serif;font-style:italic;color:#f8e38f;opacity:0;text-transform:uppercase}
+#bouffon .words{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .28em;padding:0 5vw;font:800 min(16vw,170px)/.95 "Barlow Condensed",Impact,sans-serif;font-style:italic;text-transform:uppercase;text-align:center;letter-spacing:.01em}
+#bouffon .words span{display:inline-block;opacity:0;background:linear-gradient(180deg,#fff6c4,#e8c65a 50%,#b8892c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #6e500f)}
+#bouffon .words.alt span{background-image:linear-gradient(180deg,#fff,#ffd2b8 45%,#ff5a00);filter:drop-shadow(0 6px 0 #7a2400)}
+#bouffon .point{font-size:min(60vmin,480px);line-height:1;opacity:0;filter:drop-shadow(0 30px 50px rgb(0 0 0 / .6))}
+#bouffon .skip{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:600 13px Inter,sans-serif;color:rgb(255 255 255 / .55)}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("speed-orga-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -646,6 +661,33 @@ function versailles(){const done=ME&&(isPres(ME)||ui.presOK);const pend=ui.presp
  ${done?`<p class="vnote">Ta candidature est visible par les présidents dans le back-office.</p>`:""}</div></section>`}
 function admPres(){const L=(DATA.presidents||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  return `<section class="dl"><h3 class="disp">⚜︎ Candidats président du monde <small class="hint">(${L.length})</small></h3>${L.length?`<ul class="act">${L.map(x=>`<li><time>${when(x.date)}</time><span>${PP(x.nom)} veut devenir président du monde</span></li>`).join("")}</ul>`:`<p class="hint" style="margin:0">${DATA.presidents?"Aucune candidature pour l'instant.":"La liste apparaîtra dès que le script Google sera mis à jour."}</p>`}<p class="hint" style="margin:8px 0 0">Visible seulement ici, pas dans l'organigramme.</p></section>`}
+
+// Animation plein écran après « Devenir président du monde » : applaudissements, « C'est bien bouffon·ne », « Assume maintenant », doigt pointé
+function bouffon(){if(matchMedia("(prefers-reduced-motion: reduce)").matches){confetti("#d4af37");return}
+ document.getElementById("bouffon")?.remove();
+ const o=document.createElement("div");o.id="bouffon";o.setAttribute("role","img");o.setAttribute("aria-label","Applaudissements. C'est bien bouffon·ne. Assume maintenant.");
+ o.innerHTML=`<div class="rays"></div><div class="stage s1"><span class="ring"></span><span class="ring"></span><span class="bang" style="left:14%;top:22%">Clap</span><span class="bang" style="right:12%;top:30%">Clap</span><span class="bang" style="left:20%;bottom:22%">Bravo</span><div class="clap">👏</div></div><div class="stage s2"><div class="words"></div></div><div class="stage s3"><div class="point">🫵</div></div><div class="skip">Clique pour fermer</div>`;
+ document.body.appendChild(o);const $=q=>o.querySelector(q);const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
+ const end=()=>{T.forEach(clearTimeout);o.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"}).onfinish=()=>o.remove()};
+ o.addEventListener("click",end);
+ // 1. deux mains qui applaudissent
+ const clap=$(".clap");clap.animate([{transform:"scale(.2) rotate(-30deg)",opacity:0},{transform:"scale(1.1) rotate(6deg)",opacity:1,offset:.6},{transform:"scale(1)"}],{duration:450,easing:"cubic-bezier(.2,1.4,.4,1)",fill:"both"});
+ for(let i=0;i<5;i++)at(450+i*300,()=>{clap.animate([{transform:"scale(1)"},{transform:"scale(.78) rotate(-8deg)"},{transform:"scale(1.08) rotate(4deg)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});
+  const r=o.querySelectorAll(".ring")[i%2];r.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(3.2)",opacity:0}],{duration:650,easing:"ease-out"});
+  const b=o.querySelectorAll(".bang")[i%3];b.animate([{transform:"scale(.3) rotate(-12deg)",opacity:0},{transform:"scale(1.15) rotate(-6deg)",opacity:1,offset:.35},{transform:"scale(1) rotate(-6deg)",opacity:0}],{duration:600,easing:"ease-out"})});
+ at(2050,()=>$(".s1").animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.6)"}],{duration:300,fill:"forwards",easing:"ease-in"}));
+ // 2. texte mot par mot
+ const W=$(".words");
+ const say=(words,start,alt)=>{at(start,()=>{W.className="words"+(alt?" alt":"");W.innerHTML=words.map(w=>`<span>${w}</span>`).join("");
+  W.querySelectorAll("span").forEach((e,i)=>e.animate([{opacity:0,transform:"translateY(60px) scale(1.8) rotate(-6deg)",filter:"blur(12px)"},{opacity:1,transform:"translateY(-6px) scale(.96) rotate(1deg)",filter:"blur(0)",offset:.7},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:420,delay:i*380,easing:"cubic-bezier(.2,1.3,.4,1)",fill:"both"}))})};
+ say(["C'est","bien","bouffon·ne"],2300,false);
+ at(4250,()=>W.querySelectorAll("span").forEach((e,i)=>e.animate([{opacity:1,transform:"none"},{opacity:0,transform:`translateY(${i%2?-80:80}px) rotate(${i%2?8:-8}deg)`,filter:"blur(8px)"}],{duration:300,delay:i*60,easing:"ease-in",fill:"forwards"})));
+ say(["Assume","maintenant"],4650,true);
+ at(6100,()=>$(".s2").animate([{opacity:1},{opacity:0,transform:"scale(.85)"}],{duration:280,fill:"forwards"}));
+ // 3. doigt pointé vers l'écran
+ at(6300,()=>{const f=$(".point");f.animate([{opacity:0,transform:"scale(.15) translateY(40vh)"},{opacity:1,transform:"scale(1.05)",offset:.55},{opacity:1,transform:"scale(.95)",offset:.7},{opacity:1,transform:"scale(1)"}],{duration:700,easing:"cubic-bezier(.2,1.2,.4,1)",fill:"forwards"});
+  for(let i=0;i<3;i++)at(750+i*330,()=>f.animate([{transform:"scale(1)"},{transform:"scale(1.32)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out",fill:"forwards"}))});
+ at(8600,end)}
 // ===== Fil d'activité =====
 function when(iso){const d=new Date(iso);if(isNaN(d))return esc(iso);const m=Math.round((Date.now()-d)/6e4);const hh=d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0");
  if(m<1)return "à l'instant";if(m<60)return `il y a ${m} min`;const t=today();if(d>=t)return "aujourd'hui "+hh;if(d>=new Date(t-864e5))return "hier "+hh;return `${d.getDate()} ${MOIS[d.getMonth()]} · ${hh}`}
@@ -873,7 +915,7 @@ function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hideP
  pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span><a href="#personne-${slug(n)}">Voir sa fiche →</a>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;if(!t.closest(".srch"))closeSugg();if(t.closest("#sugg a")){closeSugg();qEl.value="";return}if(t.closest("[data-lcancel]")){closeLogin();return}if(t.closest("[data-pres]")){if(ui.prespending||ui.busy)return;ui.prespending=true;render();const ok=await send({action:"president",nom:ME});ui.prespending=false;if(ok){ui.presOK=true;ui.err=false;ui.msg=`Candidature enregistrée. Longue vie à ${ME} !`;render();confetti("#d4af37")}else render();return}{const af=t.closest("[data-afilt]");if(af){ui.afilt=af.dataset.afilt;render();return}}{const fb=t.closest("button[data-dfait]");if(fb){if(ui.dpending)return;const fx=fb.dataset.dfait,v=fb.dataset.v==="1";const d=(DATA.deadlines||[]).find(x=>x.id===fx);
+document.addEventListener("click",async e=>{const t=e.target;if(!t.closest(".srch"))closeSugg();if(t.closest("#sugg a")){closeSugg();qEl.value="";return}if(t.closest("[data-lcancel]")){closeLogin();return}if(t.closest("[data-pres]")){if(ui.prespending||ui.busy)return;ui.prespending=true;render();const ok=await send({action:"president",nom:ME});ui.prespending=false;if(ok){ui.presOK=true;ui.err=false;ui.msg=`Candidature enregistrée. Longue vie à ${ME} !`;render();bouffon()}else render();return}{const af=t.closest("[data-afilt]");if(af){ui.afilt=af.dataset.afilt;render();return}}{const fb=t.closest("button[data-dfait]");if(fb){if(ui.dpending)return;const fx=fb.dataset.dfait,v=fb.dataset.v==="1";const d=(DATA.deadlines||[]).find(x=>x.id===fx);
  ui.dpending=fx;ui.derr=null;ui.djust=null;render();const ok=await send({action:"doneDeadline",id:fx,fait:v});ui.dpending=null;
  if(ok){ui.err=false;ui.msg="";ui.djust=fx;render();setTimeout(()=>{if(ui.djust===fx){ui.djust=null}},900);if(v)chillOut()}
  else{const m=/Action inconnue/.test(ui.msg)?"le script Google n'est pas à jour.":ui.msg.replace(/^Échec : /,"");ui.derr={id:fx,msg:m};ui.msg="";render()}return}}{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
