@@ -209,6 +209,19 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .d.dgo{cursor:pointer;border-radius:8px}.d.dgo:hover{background:var(--card)}
 .d.hl{animation:hl 2.4s ease-out;border-radius:8px}
 @keyframes hl{0%,40%{background:color-mix(in srgb,var(--fc,#ff0) 45%,transparent);box-shadow:0 0 0 2px #111}100%{background:transparent;box-shadow:none}}
+#f1{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+#f1 .gantry{position:absolute;left:50%;top:18px;transform:translate(-50%,-140%);display:flex;gap:10px;padding:12px 16px;background:#111;border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0 / .35);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#f1 .gantry.in{transform:translate(-50%,0)}
+#f1 .gantry.out{transform:translate(-50%,-140%);opacity:0;transition:transform .5s ease-in,opacity .5s}
+#f1 .pod{display:grid;gap:8px;padding:8px;background:#1d1d1f;border-radius:10px}
+#f1 .lt{width:30px;height:30px;border-radius:50%;background:#2a0b0b;box-shadow:inset 0 2px 6px rgb(0 0 0 / .8);transition:background .08s,box-shadow .08s}
+#f1 .lt.off{background:#26262a}
+#f1 .on .lt.r{background:radial-gradient(circle at 40% 35%,#ff8a8a,#ff1a1a 45%,#b30000);box-shadow:0 0 18px 4px rgb(255 30 30 / .75),inset 0 -2px 4px rgb(0 0 0 / .3)}
+#f1 .go{position:absolute;left:50%;top:150px;transform:translateX(-50%) scale(.6);opacity:0;font:italic 800 46px/1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;color:#111;background:#f2f20a;border:2px solid #111;border-radius:10px;padding:6px 16px;white-space:nowrap}
+#f1 .car{position:absolute;left:0;top:0;width:300px;height:96px;will-change:transform}
+#f1 .car svg{position:absolute;right:0;top:0;width:220px;height:96px;filter:drop-shadow(0 8px 6px rgb(0 0 0 / .35))}
+#f1 .car .trail{position:absolute;right:170px;top:34px;width:260px;height:28px;border-radius:14px;background:linear-gradient(90deg,transparent,rgb(17 17 17 / .12) 40%,rgb(17 17 17 / .28));filter:blur(3px)}
+#f1 .car .trail.b{top:16px;height:8px;width:200px;opacity:.7}#f1 .car .trail.c{top:72px;height:8px;width:220px;opacity:.7}
 .dform{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dform .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
 .dform input[type=date],.dform input[type=text]{height:44px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -382,6 +395,39 @@ async function send(body){const ci=document.getElementById("code");const code=ci
  try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});const d=await r.json();
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
  catch(e){ui.busy=false;ui.err=true;ui.msg="Échec : "+(e.message||"réseau");render();return false}}
+
+// ===== Départ F1 à chaque nouvelle deadline =====
+function f1Start(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ document.getElementById("f1")?.remove();
+ const cols=Object.values(FAMILLES).filter(c=>c!=="#d4d4d8");const col=cols[Math.floor(Math.random()*cols.length)];const num=1+Math.floor(Math.random()*99);
+ const car=`<svg viewBox="0 0 220 96" aria-hidden="true"><g stroke="#111" stroke-width="2.5" stroke-linejoin="round">
+  <rect x="6" y="10" width="20" height="76" rx="4" fill="#111"/><rect x="10" y="14" width="12" height="68" rx="3" fill="${col}"/>
+  <rect x="34" y="2" width="38" height="22" rx="8" fill="#1a1a1a"/><rect x="34" y="72" width="38" height="22" rx="8" fill="#1a1a1a"/>
+  <rect x="138" y="6" width="34" height="18" rx="7" fill="#1a1a1a"/><rect x="138" y="72" width="34" height="18" rx="7" fill="#1a1a1a"/>
+  <path d="M24 38 L60 30 Q90 24 120 32 L176 40 Q206 44 208 48 Q206 52 176 56 L120 64 Q90 72 60 66 L24 58 Z" fill="${col}"/>
+  <path d="M64 30 Q86 22 112 30 L112 66 Q86 74 64 66 Z" fill="${col}"/>
+  <rect x="196" y="22" width="16" height="52" rx="4" fill="#111"/><rect x="199" y="26" width="10" height="44" rx="3" fill="${col}"/>
+  <ellipse cx="104" cy="48" rx="16" ry="9" fill="#111"/><circle cx="100" cy="48" r="5" fill="#f2f20a"/>
+  <path d="M118 48 L150 48" stroke="#111" stroke-width="3"/></g>
+  <text x="78" y="53" font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="800" font-size="15" fill="#111" text-anchor="middle">${num}</text></svg>`;
+ const o=document.createElement("div");o.id="f1";o.setAttribute("aria-hidden","true");
+ o.innerHTML=`<div class="gantry">${[0,1,2,3,4].map(()=>`<div class="pod"><div class="lt off"></div><div class="lt r"></div></div>`).join("")}</div><div class="go">C'est parti !</div><div class="car"><div class="trail"></div><div class="trail b"></div><div class="trail c"></div>${car}</div>`;
+ document.body.appendChild(o);const g=o.querySelector(".gantry"),pods=[...o.querySelectorAll(".pod")],c=o.querySelector(".car"),go=o.querySelector(".go");
+ c.style.opacity="0";requestAnimationFrame(()=>g.classList.add("in"));
+ pods.forEach((p,i)=>setTimeout(()=>p.classList.add("on"),550+i*420));
+ const out=550+4*420+500+Math.random()*700;
+ setTimeout(()=>{pods.forEach(p=>p.classList.remove("on"));
+  go.animate([{opacity:0,transform:"translateX(-50%) scale(.6) rotate(-4deg)"},{opacity:1,transform:"translateX(-50%) scale(1.08) rotate(-4deg)",offset:.25},{opacity:1,transform:"translateX(-50%) scale(1) rotate(-4deg)",offset:.7},{opacity:0,transform:"translateX(-50%) scale(1.2) rotate(-4deg)"}],{duration:1300,easing:"ease-out",fill:"forwards"});
+  const W=innerWidth,H=innerHeight,side=Math.floor(Math.random()*4),r=.15+Math.random()*.7;let a,b,rot;
+  if(side===0){a=[-320,H*r-48];b=[W+40,H*(.15+Math.random()*.7)-48];}
+  else if(side===1){a=[W+20,H*r-48];b=[-360,H*(.15+Math.random()*.7)-48];}
+  else if(side===2){a=[W*r-150,-260];b=[W*(.15+Math.random()*.7)-150,H+200];}
+  else{a=[W*r-150,H+160];b=[W*(.15+Math.random()*.7)-150,-300];}
+  rot=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;c.style.opacity="1";c.style.transformOrigin="220px 48px";
+  const tf=(x,y,sx)=>`translate(${x}px,${y}px) rotate(${rot}deg) scaleX(${sx})`;
+  c.animate([{transform:tf(a[0],a[1],1)},{transform:tf(a[0]+(b[0]-a[0])*.08,a[1]+(b[1]-a[1])*.08,1.06),offset:.3},{transform:tf(b[0],b[1],1.18)}],{duration:1500,easing:"cubic-bezier(.5,0,.8,.5)",fill:"forwards"});
+  setTimeout(()=>g.classList.add("out"),700);setTimeout(()=>o.remove(),2100)},out)}
+window.f1Start=f1Start;
 function fromHash(){const hf=decodeURIComponent(location.hash.slice(1));const [h,sub]=hf.split("/");const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
  Object.assign(ui,{focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,view:h==="deadlines"?"deadlines":null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
 function open(p){location.hash="pole-"+slug(p)}
@@ -416,7 +462,7 @@ document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target
   if(await send({action:"addRedev",row:r.row,role:r.role,pole:r.pole,phase:F.dataset.ph,text:v})){ui.radd=null;ui.msg=`Redevabilité ajoutée à « ${r.role} ».`;render()}return}
  if(F.id==="dform"){const date=document.getElementById("d-date").value,titre=document.getElementById("d-titre").value.trim();if(!date||!titre){ui.err=true;ui.msg="Date et intitulé obligatoires.";render();return}
   const roles=[...F.querySelectorAll(".picks input:checked")].map(i=>i.value);
-  if(await send({action:"addDeadline",pole:ui.pole,date,titre,roles})){ui.dadding=false;ui.msg=`Deadline « ${titre} » ajoutée.`;render()}return}
+  if(await send({action:"addDeadline",pole:ui.pole,date,titre,roles})){ui.dadding=false;ui.msg=`Deadline « ${titre} » ajoutée.`;render();f1Start()}return}
  if(F.id!=="addf")return;const v=id=>document.getElementById(id).value.trim();const lines=id=>v(id).split("\n").map(s=>s.trim()).filter(Boolean);
  const role=v("f-role");if(!role){ui.err=true;ui.msg="Donne un nom au rôle.";render();return}
  const body={action:"add",pole:ui.pole,role,why:v("f-why"),avant:lines("f-avant"),pendant:lines("f-pendant"),membres:v("f-mem").split(",").map(s=>s.trim()).filter(Boolean).slice(0,3)};
