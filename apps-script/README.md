@@ -12,7 +12,7 @@ Le script `Code.gs` s'installe dans le Google Sheet « Rôles et redevabilités 
    - remplace « Scribe du cercle » par « Scribe du pôle » ;
    - ajoute Respo et Scribe aux pôles qui n'en ont pas ;
    - crée l'onglet **Deadlines** (pôle, date, intitulé, rôles concernés, identifiant, fait).
-4. **Code d'équipe** (protège l'écriture) : roue dentée *Paramètres du projet › Propriétés du script › Ajouter*, nom `CODE`, valeur au choix.
+4. *(Plus de code d'équipe depuis le 11 décembre : chaque modification est signée par le prénom connecté. La propriété `CODE` peut être supprimée.)*
 5. *Déployer › Nouveau déploiement*, type **Application Web** :
    - *Exécuter en tant que* : **Moi**
    - *Qui a accès* : **Tout le monde**
@@ -44,5 +44,13 @@ Après une modification du script, il faut refaire *Déployer › Gérer les dé
 ## Inscriptions et back-office (11 décembre)
 
 - **S'inscrire** : le bouton sur chaque rôle écrit le prénom dans la première case libre des colonnes Membres (F à H). Un rôle a 3 places au maximum. Il faut le code d'équipe.
-- **Back-office** (`#admin`, lien en bas de l'accueil) : ajoute une propriété de script **CODE_ADMIN** (Paramètres du projet › Propriétés du script), différente de CODE. Le back-office ne s'ouvre qu'avec ce code. Attention : les données affichées (deadlines, inscrits) restent lisibles par toute personne qui a le lien de l'organigramme, le code protège l'accès aux vues du back-office, pas les données elles-mêmes.
+- **Back-office** (`#admin`, lien en bas de l'accueil) : ajoute une propriété de script **CODE_ADMIN** (Paramètres du projet › Propriétés du script), Le back-office ne s'ouvre qu'avec ce code. Attention : les données affichées (deadlines, inscrits) restent lisibles par toute personne qui a le lien de l'organigramme, le code protège l'accès aux vues du back-office, pas les données elles-mêmes.
 - **remiseAZeroDeadlines()** : à lancer une fois à la main (menu Exécuter). Supprime toutes les lignes de l'onglet Deadlines et ajoute « Speed Festival » au 27/08/2027 pour le Bureau et comité de pilotage. Irréversible : fais une copie de l'onglet avant si besoin.
+
+## Connexion par prénom, propositions et fil d'activité (11 décembre, après-midi)
+
+- À l'ouverture, l'appli demande « Je me connecte en tant que ». La liste vient de l'onglet **Prénoms** (colonne A, une ligne par prénom, en-tête facultatif). S'il n'existe pas, l'onglet **Feuille 2** est utilisé. On peut aussi taper un prénom absent de la liste. L'ordre de la liste fixe la couleur de chaque prénom.
+- Plus de code d'équipe : toute modification est une proposition signée. Une redevabilité ajoutée est enregistrée avec « (proposé par Prénom) » à la fin du texte.
+- Inscriptions sans limite : tous les prénoms d'un rôle sont rangés dans la colonne F, séparés par des virgules (les colonnes G et H sont vidées au premier changement).
+- Chaque action (inscription, retrait, proposition, deadline, rôle) est ajoutée à l'onglet **Activité** (créé tout seul : Date | Qui | Action | Détail). Le back-office l'affiche dans l'onglet « Activité ».
+- Après avoir recollé `Code.gs` : *Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer* (l'adresse ne change pas).

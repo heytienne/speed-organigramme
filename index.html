@@ -327,16 +327,89 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .half .radd{color:var(--ink)!important}
 .half .none{display:inline-block}
 .form .two textarea{border-color:var(--line)!important}
+
+/* ===== personnes, connexion, recherche ===== */
+.pn{font-weight:700;color:light-dark(hsl(var(--h) 72% 32%),hsl(var(--h) 85% 72%))}
+.bub{background:light-dark(hsl(var(--h,220) 62% 40%),hsl(var(--h,220) 62% 64%))!important;color:light-dark(#fff,#111)!important}
+header{align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.htitle{color:inherit;text-decoration:none}
+.hright{margin-left:auto;flex-wrap:nowrap!important}
+.hbar{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.navb{display:flex;gap:6px}
+.navb button,.me{display:inline-flex;align-items:center;gap:6px;font:700 13px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap;min-height:36px}
+.navb button:hover:not(:disabled),.me:hover{border-color:var(--ink)}
+.navb button:disabled{opacity:.4;cursor:default}
+.me{border:2px solid var(--ink);padding:6px 12px 6px 6px;font-size:14px}
+.me .dot{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px Inter,sans-serif;background:light-dark(hsl(var(--h) 62% 40%),hsl(var(--h) 62% 64%));color:light-dark(#fff,#111)}
+.me small{font-weight:500;color:var(--mut)}
+.srch{position:relative;width:min(340px,40vw)}
+.srch input{width:100%;border:2px solid var(--ink);border-radius:999px;padding:7px 14px 7px 34px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2.2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 12px center;min-height:38px;font-size:14px}
+#sugg{position:absolute;right:0;top:calc(100% + 6px);width:max(100%,380px);max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .22);z-index:60;padding:6px}
+#sugg[hidden]{display:none}
+.sgh{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px 4px}
+.sg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px}
+.sg small{color:var(--mut);font-size:12px}
+.sg .who{flex-basis:100%;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px}
+.sg.on,.sg:hover{background:var(--card)}
+.sg mark{background:light-dark(#fff3a3,#5a4a00);color:inherit;border-radius:2px}
+.sgnone{padding:12px;color:var(--mut);font-size:14px}
+#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:light-dark(rgb(255 255 255 / .78),rgb(10 10 14 / .82));backdrop-filter:blur(6px)}
+#login[hidden]{display:none}
+body.locked{overflow:hidden}
+.lbox{width:min(440px,100%);background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:26px 24px 22px;box-shadow:0 20px 50px rgb(0 0 0 / .25);display:grid;gap:12px}
+.lbox .lt{font-size:34px}
+.lbox label{font-weight:700;font-size:18px}
+.lbox select,.lbox input{width:100%;font-size:17px;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg)}
+.lprev{min-height:30px;font-size:15px;color:var(--mut)}
+.lprev .pn{font-size:20px}
+.lbox .btn{font-size:16px;padding:12px 16px}
+.lerr{color:#dc2626;font-weight:600;font-size:14px}
+/* redevabilités mises en avant */
+.half li,.sl li{font-size:16px!important;line-height:1.45;font-weight:500;color:var(--ink)!important;padding:4px 0 4px 16px!important}
+.half li::before{width:7px!important;height:7px!important;top:.85em!important;opacity:.75!important}
+.sl li{padding-left:0!important}
+.half h4{font-size:13px!important;margin-bottom:8px!important}
+.par{font-size:13px;font-weight:500;color:var(--mut)}
+.par .pn{font-size:13px}
+/* inscrits */
+.insc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.insc .il{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-right:2px}
+.pp{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;text-decoration:none;font-size:14px;background:light-dark(hsl(var(--h) 70% 95%),hsl(var(--h) 35% 18%));border:1px solid light-dark(hsl(var(--h) 50% 82%),hsl(var(--h) 40% 30%))}
+.pp:hover{border-color:currentColor}
+.insc .jbtn{margin-left:auto}
+.jbtn.out{border-color:var(--line);color:var(--mut);font-weight:600}
+.role.hl,.staff.hl{animation:hl 2.4s ease-out}
+/* fiche personne */
+.pers{border:2px solid var(--ink);border-radius:14px;padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.pers .bub{width:64px;height:64px;font-size:22px;cursor:default}
+.pers h2{font-size:clamp(34px,5vw,52px);margin:0}
+.plist{display:grid;gap:10px}
+.prole{display:block;border:1.5px solid var(--line);border-left:6px solid var(--fc);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.prole:hover{border-color:var(--ink);border-left-color:var(--fc)}
+.prole b{font-size:17px}.prole small{color:var(--mut);margin-left:8px}
+.prole p{margin:4px 0 0;color:var(--mut);font-size:14px}
+/* fil d'activité */
+.act{list-style:none;margin:0;padding:0}
+.act li{display:grid;grid-template-columns:110px 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.act time{color:var(--mut);font-size:13px;padding-top:2px}
+.act .ad{grid-column:2;color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{font:600 13px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pop a{color:inherit;font-weight:700;margin-top:4px}
+@media (max-width:720px){.hright{flex-basis:100%}.srch{flex:1;width:auto}#sugg{left:0;right:auto;width:calc(100vw - 32px)}.me small{display:none}.act li{grid-template-columns:1fr}.act .ad{grid-column:1}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("speed-orga-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
 <body>
 <header>
-  <h1 class="disp">Speed Festival · Organigramme</h1>
-  <div class="hright"><div class="sync" id="sync"><i></i><span>Données intégrées</span></div><button class="theme" id="theme" type="button" aria-label="Changer de mode"></button></div>
+  <a class="htitle" href="#"><h1 class="disp">Speed Festival · Organigramme</h1></a>
+  <div class="hright"><div class="srch"><input id="q" type="search" placeholder="Prénom, pôle ou rôle…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" aria-label="Rechercher un prénom, un pôle ou un rôle"><div id="sugg" role="listbox" hidden></div></div><button class="me" id="me" type="button"></button></div>
+  <div class="hbar"><nav class="navb" aria-label="Navigation"><button id="bhome" type="button">⌂ Accueil</button><button id="bback" type="button">← Retour</button></nav><div class="sync" id="sync"><i></i><span>Données intégrées</span></div><button class="theme" id="theme" type="button" aria-label="Changer de mode"></button></div>
 </header>
 <main id="main"></main>
 <div id="pop" role="dialog" hidden></div>
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="lg-t" hidden></div>
 <script>
 {
 // ===== RÉGLAGES =====
@@ -361,27 +434,41 @@ const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
 const fc=p=>p===BUREAU?"#111":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
 const ini=n=>{const w=n.trim().split(/[\s-]+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
-const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return Math.round(h*137.5)%360};
-const bubbles=r=>r.membres&&r.membres.length?`<span class="bubs">${r.membres.map(n=>`<button class="bub" data-m="${esc(n)}" style="background:hsl(${hue(n)} 60% 40%)" aria-label="${esc(n)}">${esc(ini(n))}</button>`).join("")}</span>`:`<span class="nobody">Personne pour l'instant</span>`;
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+// Une couleur par prénom : ordre de la liste des prénoms (angle d'or), sinon calculée à partir du prénom
+let HUES=null,HUESD=null;
+const hue=n=>{if(HUESD!==DATA){HUESD=DATA;HUES=new Map();const L=[...(DATA.personnes||[])];const extra=members().filter(m=>!L.some(x=>norm(x)===norm(m))).sort(fr);[...L,...extra].forEach(x=>{const k=norm(x);if(!HUES.has(k))HUES.set(k,Math.round(HUES.size*137.508+12)%360)})}
+ const k=norm(n);if(HUES.has(k))return HUES.get(k);let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))%3600;return Math.round(h/10)%360};
+const P=n=>`<span class="pn" style="--h:${hue(n)}">${esc(n)}</span>`;
+const PP=n=>`<a class="pp" style="--h:${hue(n)}" href="#personne-${slug(n)}">${P(n)}</a>`;
+const bubbles=r=>r.membres&&r.membres.length?`<span class="bubs">${r.membres.map(n=>`<button class="bub" data-m="${esc(n)}" style="--h:${hue(n)}" aria-label="${esc(n)}">${esc(ini(n))}</button>`).join("")}</span>`:`<span class="nobody">Personne pour l'instant</span>`;
+const RX=/\s*\(proposé par ([^)]+)\)\s*$/i;
+const rv=t=>{const m=RX.exec(t);return m?`${esc(t.slice(0,m.index))}<span class="par"> – proposé par ${P(m[1].trim())}</span>`:esc(t)};
+const rid=r=>slug(String(r.row||r.role));
+const fr=(a,b)=>a.localeCompare(b,"fr");
+function members(){const m=new Map();DATA.rows.forEach(r=>(r.membres||[]).forEach(n=>{const k=norm(n);if(k&&!m.has(k))m.set(k,n.trim())}));return [...m.values()]}
+function allPeople(){const m=new Map();const add=n=>{n=String(n||"").trim();const k=norm(n);if(k&&!m.has(k))m.set(k,n)};(DATA.personnes||[]).forEach(add);members().forEach(add);if(ME)add(ME);return [...m.values()]}
+const isMe=n=>!!ME&&norm(n)===norm(ME);
 const isNewRole=r=>/\(nouveau\)|^nouveau/i.test(r.role);
 function tree(){const fams=Object.keys(FAMILLES);const extra=[...new Set(DATA.poles.map(p=>p.famille))].filter(f=>!fams.includes(f));const all=fams.concat(extra).filter(f=>DATA.poles.some(p=>p.famille===f));
  const boss=`<button class="boss disp" data-pole="${esc(BUREAU)}">${esc(BUREAU)}<small>${plural(rolesOf(BUREAU).length,"rôle")}</small></button>`;
  const cols=all.map(f=>`<div class="fam" style="--fc:${FAMILLES[f]||"#d4d4d8"}"><div class="fh disp">${esc(f)}</div>${DATA.poles.filter(p=>p.famille===f).map(p=>{const n=rolesOf(p.pole).filter(r=>!isCore(r)).length;const free=rolesOf(p.pole).filter(r=>!(r.membres&&r.membres.length)).length;return `<button class="pb" data-pole="${esc(p.pole)}"><span>${esc(p.pole)}</span><span class="n">${n?plural(n,"rôle"):"à construire"}${(DATA.deadlines||[]).some(d=>d.pole===p.pole&&pd(d.date)>=today())?" · ⏱":""}</span></button>`}).join("")}</div>`);
  const nUp=(DATA.deadlines||[]).filter(d=>pd(d.date)>=today()).length;
  return `<div class="dlink"><a href="#deadlines">⏱ Toutes les deadlines <span>${nUp?nUp+" à venir":"aucune à venir"}</span></a></div><div class="tree">${boss}<div class="kids" style="--n:${cols.length}">${cols.join("")}</div></div><div class="foot">Objectif : chacun se place là où il veut, on fait le bilan après. <span>Clique sur un pôle pour voir ses rôles et redevabilités.</span></div><p class="alink"><a href="#admin">Back-office</a></p>`}
-function coreBox(r){const ex=[...r.avant,...r.pendant].filter(t=>t.toLowerCase()!==BUD);return `<div class="c"><b>${esc(r.role)}</b>${bubbles(r)}${ex.length?`<span class="x2">${ex.map(esc).join(" · ")}</span>`:""}</div>`}
-function joinUI(r){if(!SHEET_API)return "";const key=String(r.row||r.role);const full=(r.membres||[]).length>=3;
- if(ui.join===key)return `<form class="jform" data-jk="${esc(key)}"><input id="j-${esc(key)}" placeholder="Ton prénom" aria-label="Ton prénom pour ${esc(r.role)}" maxlength="40" value="${esc(getMe())}" autocomplete="given-name"><button class="btn" ${ui.busy?"disabled":""}>${ui.busy?"…":"OK"}</button><button type="button" class="btn ghost" data-jclose="1">Annuler</button></form>`;
- return full?`<span class="jfull">Complet</span>`:`<button class="jbtn" data-join="${esc(key)}">+ S'inscrire</button>`}
-const LSME="speed-orga-moi";const getMe=()=>{try{return localStorage.getItem(LSME)||""}catch(e){return ""}};
+function coreBox(r){const ex=[...r.avant,...r.pendant].filter(t=>t.toLowerCase()!==BUD);return `<div class="c"><b>${esc(r.role)}</b>${bubbles(r)}${ex.length?`<span class="x2">${ex.map(t=>esc(t.replace(RX,""))).join(" · ")}</span>`:""}</div>`}
+function inscrits(r){const ms=r.membres||[];const key=String(r.row||r.role);const mine=ms.some(isMe);const pend=ui.jpending===key;
+ const btn=SHEET_API&&ME?`<button class="jbtn${mine?" out":""}" data-${mine?"leave":"join"}="${esc(key)}" ${ui.busy?"disabled":""}>${pend?"Enregistrement…":mine?"Me retirer":"+ S'inscrire"}</button>`:"";
+ return `<div class="insc"><span class="il">Inscrits${ms.length?` (${ms.length})`:""}</span>${ms.length?ms.map(PP).join(""):`<span class="nobody">Personne pour l'instant</span>`}${btn}</div>`}
+const LSME="speed-orga-moi";const getMe=()=>{try{return localStorage.getItem(LSME)||""}catch(e){return ""}};let ME=getMe();
 function roleCard(r){const a=r.avant.length,p=r.pendant.length;const ph=ui.phase;const hide=(ph==="avant"&&!a)||(ph==="pendant"&&!p);
  const key=String(r.row||r.role);const conf=ui.confirm===key;
- const list=(arr,none,ph)=>(arr.length?`<ul>${arr.map((t,i)=>`<li><span>${esc(t)}</span>${SHEET_API?`<button class="rx" data-dr="${esc(key)}" data-ph="${ph}" data-i="${i}" aria-label="Supprimer cette redevabilité">✕</button>`:""}</li>`).join("")}</ul>`:`<div class="none">${none}</div>`)
+ const list=(arr,none,ph)=>(arr.length?`<ul>${arr.map((t,i)=>`<li><span>${rv(t)}</span>${SHEET_API?`<button class="rx" data-dr="${esc(key)}" data-ph="${ph}" data-i="${i}" aria-label="Supprimer cette redevabilité">✕</button>`:""}</li>`).join("")}</ul>`:`<div class="none">${none}</div>`)
   +(SHEET_API?(ui.radd===key+"|"+ph?`<form class="rform" data-rk="${esc(key)}" data-ph="${ph}"><input id="ra-${esc(key)}-${ph}" placeholder="Nouvelle redevabilité" aria-label="Nouvelle redevabilité ${ph} le Speed" maxlength="200"><button ${ui.busy?"disabled":""}>OK</button></form>`:`<button class="radd" data-ra="${esc(key)}" data-ph="${ph}">+ Ajouter</button>`):"");
- return `<article class="role${hide?" hide":""}"><div class="rh"><h3>${esc(r.role)}</h3>${a?'<span class="ph a">Avant</span>':""}${p?'<span class="ph p">Pendant</span>':""}${bubbles(r)}${joinUI(r)}</div>
+ return `<article class="role${hide?" hide":""}${ui.focusRole===rid(r)?" hl":""}" id="role-${rid(r)}"><div class="rh"><h3>${esc(r.role)}</h3>${a?'<span class="ph a">Avant</span>':""}${p?'<span class="ph p">Pendant</span>':""}</div>
  ${r.why?`<p class="why">${esc(r.why)}</p>`:`<p class="why todo">Raison d'être à écrire ensemble</p>`}
  <div class="split${ph!=="tous"?" ph-"+ph:""}"><div class="half a"${ph==="pendant"?' style="opacity:.35"':""}><h4>Avant le Speed</h4>${list(r.avant,"Rien avant","avant")}</div><div class="half p"${ph==="avant"?' style="opacity:.35"':""}><h4>Jour J · pendant le Speed</h4>${list(r.pendant,"Rien pendant","pendant")}</div></div>
  ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
+ ${inscrits(r)}
  ${SHEET_API?`<button class="del" data-del="${esc(key)}" aria-label="Supprimer le rôle ${esc(r.role)}">🗑</button>`:""}
  ${conf?`<div class="confirm">Supprimer « ${esc(r.role)} » du Google Sheet ?<button class="btn red" data-ok="${esc(key)}" ${ui.busy?"disabled":""}>Supprimer</button><button class="btn ghost" data-cancel="1">Annuler</button></div>`:""}</article>`}
 function addForm(p){if(!SHEET_API)return `<div class="addbox"><b>Ajouter ou supprimer un rôle</b><p class="hint">Possible dès que l'organigramme est relié au Google Sheet. En attendant, les données affichées sont une copie intégrée.</p></div>`;
@@ -390,7 +477,7 @@ function addForm(p){if(!SHEET_API)return `<div class="addbox"><b>Ajouter ou supp
  <label>Nom du rôle *<input id="f-role" required maxlength="80"></label>
  <label>Raison d'être<input id="f-why" maxlength="200"></label>
  <div class="two"><label>Redevabilités avant le Speed (une par ligne)<textarea id="f-avant"></textarea></label><label>Redevabilités pendant le Speed (une par ligne)<textarea id="f-pendant"></textarea></label></div>
- <label>Membres (prénoms séparés par des virgules, 3 max)<input id="f-mem"></label>
+ <label>Membres (prénoms séparés par des virgules)<input id="f-mem"></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" ${ui.busy?"disabled":""}>${ui.busy?"Enregistrement…":"Ajouter au Google Sheet"}</button><button type="button" class="btn ghost" data-addclose="1">Annuler</button></div>
  </form>`}
 const MOIS_L=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -449,12 +536,12 @@ function adminView(){const crumbs=`<nav class="crumbs" aria-label="Fil d'Ariane"
  if(!ui.adminOK)return crumbs+`<section class="dl adm-login"><h3 class="disp">Back-office</h3><p class="hint">Réservé à l'équipe de pilotage. Entre le code back-office.</p>
   ${ui.msg?`<div class="flash${ui.err?" err":""}" role="status">${esc(ui.msg)}</div>`:""}
   <form id="aform" class="jform" style="max-width:420px"><input id="a-code" type="password" placeholder="Code back-office" aria-label="Code back-office" autocomplete="off"><button class="btn" ${ui.busy?"disabled":""}>${ui.busy?"Vérification…":"Entrer"}</button></form></section>`;
- const tabs=[["bord","Tableau de bord"],["dl","Deadlines"],["insc","Inscriptions"]];const tab=ui.atab||"bord";
+ const tabs=[["bord","Tableau de bord"],["act","Activité"],["dl","Deadlines"],["insc","Inscriptions"]];const tab=ui.atab||"bord";
  return crumbs+`<div class="atabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-atab="${k}">${l}</button>`).join("")}<button class="btn ghost" data-alogout="1" style="margin-left:auto">Se déconnecter</button></div>`
-  +(tab==="bord"?admDash():tab==="dl"?admDeadlines():admInsc())}
+  +(tab==="bord"?admDash():tab==="act"?admAct():tab==="dl"?admDeadlines():admInsc())}
 function allPoles(){return [BUREAU,...DATA.poles.map(q=>q.pole)]}
 function admStats(){const rows=DATA.rows,t=today();const pris=rows.filter(r=>(r.membres||[]).length);const ds=DATA.deadlines||[];
- const gens=new Map();rows.forEach(r=>(r.membres||[]).forEach(m=>{const k=m.trim();if(!k)return;const key=k.toLowerCase();if(!gens.has(key))gens.set(key,{nom:k,roles:[]});gens.get(key).roles.push(r)}));
+ const gens=new Map();rows.forEach(r=>(r.membres||[]).forEach(m=>{const k=m.trim();if(!k)return;const key=norm(k);if(!gens.has(key))gens.set(key,{nom:k,roles:[]});gens.get(key).roles.push(r)}));
  return {rows,pris,ds,gens:[...gens.values()].sort((a,b)=>a.nom.localeCompare(b.nom,"fr")),faites:ds.filter(d=>d.fait),retard:ds.filter(isLate),
   avenir:ds.filter(d=>!d.fait&&pd(d.date)&&pd(d.date)>=t).sort((a,b)=>a.date.localeCompare(b.date))}}
 function admDash(){const S=admStats(),t=today();const sf=(DATA.deadlines||[]).find(d=>/speed festival/i.test(d.titre)&&pd(d.date));const jour=sf?pd(sf.date):new Date(2027,7,27);
@@ -468,7 +555,9 @@ function admDash(){const S=admStats(),t=today();const sf=(DATA.deadlines||[]).fi
   <td><div class="meter" style="--fc:${fc(p)}"><span style="width:${pct(pr,rs.length)}%"></span></div><span class="mv">${pr}/${rs.length}</span></td>
   <td>${ds.length?`<div class="meter" style="--fc:${fc(p)}"><span style="width:${pct(f,ds.length)}%"></span></div><span class="mv">${f}/${ds.length}</span>`:'<span class="mv mut">—</span>'}</td>
   <td>${lt?`<span class="late">⚠️ ${lt}</span>`:'<span class="mv mut">0</span>'}</td></tr>`}).join("");
- return hero+tiles+`<section class="dl"><h3 class="disp">Avancement par pôle</h3><div class="tscroll"><table class="atable"><thead><tr><th>Pôle</th><th>Rôles pourvus</th><th>Deadlines faites</th><th>En retard</th></tr></thead><tbody>${rowsP}</tbody></table></div></section>`
+ const A=(DATA.activite||[]).slice(0,6);
+ const last=`<section class="dl"><h3 class="disp">Dernières activités</h3>${A.length?`<ul class="act">${A.map(actItem).join("")}</ul><p style="margin:10px 0 0"><button class="btn ghost" data-atab="act">Tout le fil d'activité →</button></p>`:actEmpty()}</section>`;
+ return hero+tiles+last+`<section class="dl"><h3 class="disp">Avancement par pôle</h3><div class="tscroll"><table class="atable"><thead><tr><th>Pôle</th><th>Rôles pourvus</th><th>Deadlines faites</th><th>En retard</th></tr></thead><tbody>${rowsP}</tbody></table></div></section>`
   +(S.retard.length?`<div class="lateban" role="alert"><b>⚠️ ${plural(S.retard.length,"deadline")} en retard</b>${S.retard.map(d=>`<a href="${dlHref(d)}">${esc(d.titre)} <small>(${esc(d.pole)}, ${inDays(pd(d.date))})</small></a>`).join("")}</div>`:"")}
 function admDeadlines(){const S=admStats();const ps=allPoles().filter(p=>S.ds.some(d=>d.pole===p));
  const plan=ps.length?planning(ps.map(x=>({label:x,color:fc(x),href:"#pole-"+slug(x),items:S.ds.filter(d=>d.pole===x)}))):"";
@@ -476,13 +565,13 @@ function admDeadlines(){const S=admStats();const ps=allPoles().filter(p=>S.ds.so
   return `<div class="agrp" style="--fc:${fc(p)}"><h4><i class="sq"></i><a href="#pole-${slug(p)}">${esc(p)}</a><small>${plural(ds.length,"deadline")}</small></h4>${ds.map(d=>{const dt=pd(d.date);return `<a class="arow${d.fait?" done":isLate(d)?" lated":""}" href="${dlHref(d)}"><span class="ad">${dt?`${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}`:"Sans date"}</span><span class="at">${esc(d.titre)}</span><span class="ar">${(d.roles||[]).map(esc).join(", ")}</span><span class="as">${d.fait?'<span class="okb">✓ Fait</span>':isLate(d)?'<span class="late">⚠️ En retard</span>':dt?`<span class="mv">${inDays(dt)}</span>`:""}</span></a>`}).join("")}</div>`}).join("");
  return `<section class="dl"><h3 class="disp">Toutes les deadlines</h3>${plan||'<p class="hint">Aucune deadline.</p>'}</section>${groups?`<section class="dl"><h3 class="disp">Par pôle</h3>${groups}</section>`:""}`}
 function admInsc(){const S=admStats();const q=(ui.aq||"").toLowerCase();
- const byName=S.gens.filter(g=>!q||g.nom.toLowerCase().includes(q)).map(g=>`<tr><th scope="row">${bubbles({membres:[g.nom]})} ${esc(g.nom)}</th><td>${g.roles.map(r=>`<a class="rchip" style="--fc:${fc(r.pole)}" href="#pole-${slug(r.pole)}"><i class="sq"></i>${esc(r.role)} <small>${esc(r.pole)}</small></a>`).join("")}</td><td class="mv">${g.roles.length}</td></tr>`).join("");
+ const byName=S.gens.filter(g=>!q||g.nom.toLowerCase().includes(q)).map(g=>`<tr><th scope="row">${bubbles({membres:[g.nom]})} ${PP(g.nom)}</th><td>${g.roles.map(r=>`<a class="rchip" style="--fc:${fc(r.pole)}" href="#pole-${slug(r.pole)}"><i class="sq"></i>${esc(r.role)} <small>${esc(r.pole)}</small></a>`).join("")}</td><td class="mv">${g.roles.length}</td></tr>`).join("");
  const byRole=allPoles().flatMap(p=>rolesOf(p).map(r=>({p,r}))).filter(({p,r})=>!q||r.role.toLowerCase().includes(q)||p.toLowerCase().includes(q)||(r.membres||[]).some(m=>m.toLowerCase().includes(q))).map(({p,r})=>{const n=(r.membres||[]).length;
-  return `<tr${n?"":' class="free"'}><td><a href="#pole-${slug(p)}"><i class="sq" style="--fc:${fc(p)}"></i>${esc(p)}</a></td><th scope="row">${esc(r.role)}</th><td>${n?bubbles(r)+" "+r.membres.map(esc).join(", "):'<span class="nobody">Personne</span>'}</td><td class="mv">${3-n}</td></tr>`}).join("");
+  return `<tr${n?"":' class="free"'}><td><a href="#pole-${slug(p)}"><i class="sq" style="--fc:${fc(p)}"></i>${esc(p)}</a></td><th scope="row">${esc(r.role)}</th><td>${n?r.membres.map(PP).join(" "):'<span class="nobody">Personne</span>'}</td><td class="mv">${n}</td></tr>`}).join("");
  const libres=S.rows.filter(r=>!(r.membres||[]).length).length;
  return `<div class="ctrl"><label class="codebar" style="flex:1">Rechercher un nom, un rôle ou un pôle<input id="aq" value="${esc(ui.aq||"")}" autocomplete="off"></label></div>
  <section class="dl"><h3 class="disp">Par personne <small class="hint">(${S.gens.length})</small></h3>${byName?`<div class="tscroll"><table class="atable"><thead><tr><th>Nom</th><th>Rôles</th><th>Nb</th></tr></thead><tbody>${byName}</tbody></table></div>`:'<p class="hint">Personne n\'est encore inscrit.</p>'}</section>
- <section class="dl"><h3 class="disp">Par rôle <small class="hint">(${libres} libres sur ${S.rows.length})</small></h3><div class="tscroll"><table class="atable"><thead><tr><th>Pôle</th><th>Rôle</th><th>Inscrits</th><th>Places libres</th></tr></thead><tbody>${byRole}</tbody></table></div></section>`}
+ <section class="dl"><h3 class="disp">Par rôle <small class="hint">(${libres} libres sur ${S.rows.length})</small></h3><div class="tscroll"><table class="atable"><thead><tr><th>Pôle</th><th>Rôle</th><th>Inscrits</th><th>Nb</th></tr></thead><tbody>${byRole}</tbody></table></div></section>`}
 function allDeadlinesView(){const t=today();const all=DATA.deadlines||[];
  const keep=d=>(!DF.etat||(DF.etat==="faites")===!!d.fait)&&(!DF.pole||d.pole===DF.pole)&&(!DF.from||(d.date&&d.date>=DF.from))&&(!DF.to||(d.date&&d.date<=DF.to));
  const f=all.filter(keep);const ds=f.filter(d=>d.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -499,8 +588,8 @@ function allDeadlinesView(){const t=today();const all=DATA.deadlines||[];
  <p class="hint">Pour ajouter ou supprimer une deadline, ouvre la page du pôle concerné.</p>`}
 function staffBox(r,side){if(!r)return `<div class="staff ${side} empty"><b>${side==="l"?"Respo du pôle":"Scribe du pôle"}</b><span class="nobody">Pas encore dans le tableau</span></div>`;
  const key=String(r.row||r.role);const all=[...r.avant.map((t,i)=>["avant",i,t]),...r.pendant.map((t,i)=>["pendant",i,t])].filter(x=>x[2].toLowerCase()!==BUD);
- return `<div class="staff ${side}"><b>${esc(r.role)}</b>${bubbles(r)}${joinUI(r)}${all.length?`<ul class="sl">${all.map(([ph,i,t])=>`<li><span>${esc(t)}</span>${SHEET_API?`<button class="rx" data-dr="${esc(key)}" data-ph="${ph}" data-i="${i}" aria-label="Supprimer cette redevabilité">✕</button>`:""}</li>`).join("")}</ul>`:""}
- ${SHEET_API?(ui.radd===key+"|avant"?`<form class="rform" data-rk="${esc(key)}" data-ph="avant"><input id="ra-${esc(key)}-avant" placeholder="Redevabilité spécifique" aria-label="Nouvelle redevabilité pour ${esc(r.role)}" maxlength="200"><button ${ui.busy?"disabled":""}>OK</button></form>`:`<button class="radd" data-ra="${esc(key)}" data-ph="avant">+ Ajouter</button>`):""}</div>`}
+ return `<div class="staff ${side}${ui.focusRole===rid(r)?" hl":""}" id="role-${rid(r)}"><b>${esc(r.role)}</b>${all.length?`<ul class="sl">${all.map(([ph,i,t])=>`<li><span>${rv(t)}</span>${SHEET_API?`<button class="rx" data-dr="${esc(key)}" data-ph="${ph}" data-i="${i}" aria-label="Supprimer cette redevabilité">✕</button>`:""}</li>`).join("")}</ul>`:""}
+ ${SHEET_API?(ui.radd===key+"|avant"?`<form class="rform" data-rk="${esc(key)}" data-ph="avant"><input id="ra-${esc(key)}-avant" placeholder="Redevabilité spécifique" aria-label="Nouvelle redevabilité pour ${esc(r.role)}" maxlength="200"><button ${ui.busy?"disabled":""}>OK</button></form>`:`<button class="radd" data-ra="${esc(key)}" data-ph="avant">+ Ajouter</button>`):""}${inscrits(r)}</div>`}
 function poleView(p){const rs=rolesOf(p);const respo=rs.find(r=>isCore(r)&&!isScribe(r)),scribe=rs.find(r=>isCore(r)&&isScribe(r));const ops=rs.filter(r=>!isCore(r));const meta=DATA.poles.find(q=>q.pole===p);
  const nA=ops.filter(r=>r.avant.length).length,nP=ops.filter(r=>r.pendant.length).length;const fam=p===BUREAU?"":famOf(p);
  const n=document.body.classList.contains("vert")?1:Math.min(Math.max(ops.length,1),2);const cols=[];const per=Math.ceil(ops.length/n)||1;
@@ -508,28 +597,101 @@ function poleView(p){const rs=rolesOf(p);const respo=rs.find(r=>isCore(r)&&!isSc
  const node=`<div class="pnode${p===BUREAU?" boss2":""}"><div class="fam-l">${esc(fam||"Tête de l'organigramme")}</div><h2 class="disp">${esc(p)}</h2><div class="cnt">${plural(ops.length,"rôle")}</div></div>`;
  return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a>${fam?`<span>›</span><span>${esc(fam)}</span>`:""}<span>›</span><b>${esc(p)}</b></nav>
  <div style="--fc:${fc(p)}">${ui.msg?`<div class="flash${ui.err?" err":""}" role="status">${esc(ui.msg)}</div>`:""}
- <div class="ctrl">${SHEET_API?`<label class="codebar">Code d'équipe pour modifier<input id="code" type="password" value="${esc(getCode())}" autocomplete="off"></label>`:"<span></span>"}<div class="seg" role="group" aria-label="Moment">${[["tous","Tout"],["avant",`Avant (${nA})`],["pendant",`Pendant (${nP})`]].map(([k,l])=>`<button data-phase="${k}" aria-pressed="${ui.phase===k}">${l}</button>`).join("")}</div></div>
+ <div class="ctrl">${SHEET_API&&ME?`<span class="hint" style="margin:0">Tes ajouts seront signés « proposé par ${P(ME)} »</span>`:"<span></span>"}<div class="seg" role="group" aria-label="Moment">${[["tous","Tout"],["avant",`Avant (${nA})`],["pendant",`Pendant (${nP})`]].map(([k,l])=>`<button data-phase="${k}" aria-pressed="${ui.phase===k}">${l}</button>`).join("")}</div></div>
  <div class="tree ptree"><div class="head">${staffBox(respo,"l")}${node}${staffBox(scribe,"r")}</div>
  ${ops.length?`<div class="kids" style="--n:${cols.length}">${cols.join("")}</div>`:`<p class="hint" style="text-align:center;margin-top:20px">Aucun rôle pour l'instant dans ce pôle.</p>`}</div>
  ${deadlinesHTML(p,rs)}
  ${addForm(p)}</div>`}
+
+// ===== Fil d'activité =====
+function when(iso){const d=new Date(iso);if(isNaN(d))return esc(iso);const m=Math.round((Date.now()-d)/6e4);const hh=d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0");
+ if(m<1)return "à l'instant";if(m<60)return `il y a ${m} min`;const t=today();if(d>=t)return "aujourd'hui "+hh;if(d>=new Date(t-864e5))return "hier "+hh;return `${d.getDate()} ${MOIS[d.getMonth()]} · ${hh}`}
+const actItem=a=>`<li><time datetime="${esc(a.date)}">${when(a.date)}</time><span>${PP(a.qui)} ${esc(a.action)}</span>${a.detail?`<span class="ad">${esc(a.detail)}</span>`:""}</li>`;
+const actEmpty=()=>`<p class="hint" style="margin:0">${DATA.activite?"Rien pour l'instant. Les inscriptions et les propositions apparaîtront ici.":"Le fil d'activité apparaîtra dès que le script Google sera mis à jour."}</p>`;
+function admAct(){const F=[["","Tout"],["inscri","Inscriptions"],["retir","Retraits"],["redevabilit","Redevabilités"],["deadline","Deadlines"],["rôle","Rôles"]];const f=ui.afilt||"";
+ const A=(DATA.activite||[]).filter(a=>!f||norm(a.action).includes(norm(f))||(f==="inscri"&&/inscrit/.test(a.action)));
+ return `<section class="dl"><h3 class="disp">Fil d'activité</h3><div class="chips" role="group" aria-label="Filtrer">${F.map(([k,l])=>`<button data-afilt="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>${A.length?`<ul class="act">${A.map(actItem).join("")}</ul>`:actEmpty()}</section>`}
+
+// ===== Fiche personne =====
+function personView(n){const rs=DATA.rows.filter(r=>(r.membres||[]).some(m=>norm(m)===norm(n)));const props=[];
+ DATA.rows.forEach(r=>["avant","pendant"].forEach(ph=>r[ph].forEach(t=>{const m=RX.exec(t);if(m&&norm(m[1])===norm(n))props.push({r,t:t.slice(0,m.index),ph})})));
+ const acts=(DATA.activite||[]).filter(a=>norm(a.qui)===norm(n)).slice(0,12);
+ const card=r=>`<a class="prole" style="--fc:${fc(r.pole)}" href="#pole-${slug(r.pole)}/role-${rid(r)}"><b>${esc(r.role)}</b><small>${esc(r.pole)}</small>${r.why?`<p>${esc(r.why)}</p>`:""}</a>`;
+ return `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="#">Speed Festival</a><span>›</span><span>Personnes</span><span>›</span><b>${esc(n)}</b></nav>
+ <div class="pers" style="--h:${hue(n)}"><span class="bub" style="--h:${hue(n)}">${esc(ini(n))}</span><div><h2 class="disp pn">${esc(n)}</h2><div class="hint" style="margin:0">${plural(rs.length,"rôle")}${props.length?" · "+plural(props.length,"proposition"):""}${isMe(n)?" · c'est toi":""}</div></div></div>
+ <section class="dl"><h3 class="disp">Ses rôles</h3>${rs.length?`<div class="plist">${rs.map(card).join("")}</div>`:`<p class="hint" style="margin:0">Pas encore inscrit·e sur un rôle. Ouvre un pôle et clique sur « + S'inscrire ».</p>`}</section>
+ ${props.length?`<section class="dl"><h3 class="disp">Ses propositions</h3><div class="plist">${props.map(x=>`<a class="prole" style="--fc:${fc(x.r.pole)}" href="#pole-${slug(x.r.pole)}/role-${rid(x.r)}"><b>${esc(x.t)}</b><small>${esc(x.r.role)} · ${esc(x.r.pole)} · ${x.ph}</small></a>`).join("")}</div></section>`:""}
+ ${acts.length?`<section class="dl"><h3 class="disp">Dernières actions</h3><ul class="act">${acts.map(actItem).join("")}</ul></section>`:""}`}
+
+// ===== Recherche =====
+const qEl=document.getElementById("q"),sugg=document.getElementById("sugg");
+function closeSugg(){sugg.hidden=true;qEl.setAttribute("aria-expanded","false");ui.si=-1}
+function hlq(txt,q){const n=norm(txt);const i=n.indexOf(q);if(i<0||!q)return esc(txt);return esc(txt.slice(0,i))+"<mark>"+esc(txt.slice(i,i+q.length))+"</mark>"+esc(txt.slice(i+q.length))}
+function suggest(){const raw=qEl.value.trim(),q=norm(raw);if(!q){closeSugg();return}
+ const sc=x=>{const t=norm(x);return t.startsWith(q)?0:t.split(/[^a-z0-9]+/).some(w=>w.startsWith(q))?1:t.includes(q)?2:9};
+ const pick=(arr,lab,k)=>arr.map(x=>[sc(lab(x)),x]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||fr(lab(a[1]),lab(b[1]))).slice(0,k).map(a=>a[1]);
+ const who=ms=>ms.length?`<span class="who">${ms.slice(0,8).map(P).join("")}${ms.length>8?`<small>+${ms.length-8}</small>`:""}</span>`:`<span class="who"><small>Personne d'inscrit</small></span>`;
+ const pms=p=>{const m=new Map();rolesOf(p).forEach(r=>(r.membres||[]).forEach(n=>m.set(norm(n),n)));return [...m.values()]};
+ const ppl=pick(allPeople(),x=>x,6),pls=pick(allPoles(),x=>x,4),rls=pick(DATA.rows,r=>r.role,6);
+ let i=0;const it=(href,html)=>`<a class="sg${i===ui.si?" on":""}" role="option" id="sg-${i++}" href="${href}">${html}</a>`;
+ let h="";
+ if(ppl.length)h+=`<div class="sgh">Personnes</div>`+ppl.map(n=>{const k=DATA.rows.filter(r=>(r.membres||[]).some(m=>norm(m)===norm(n))).length;return it(`#personne-${slug(n)}`,`<span class="pn" style="--h:${hue(n)}">${hlq(n,q)}</span><small>${k?plural(k,"rôle"):"aucun rôle"}</small>`)}).join("");
+ if(pls.length)h+=`<div class="sgh">Pôles</div>`+pls.map(p=>it(`#pole-${slug(p)}`,`<span><i class="sq" style="--fc:${fc(p)}"></i>${hlq(p,q)}</span><small>${plural(rolesOf(p).length,"rôle")}</small>${who(pms(p))}`)).join("");
+ if(rls.length)h+=`<div class="sgh">Rôles</div>`+rls.map(r=>it(`#pole-${slug(r.pole)}/role-${rid(r)}`,`<span>${hlq(r.role,q)}</span><small>${esc(r.pole)}</small>${who(r.membres||[])}`)).join("");
+ sugg.innerHTML=h||`<div class="sgnone">Aucun prénom, pôle ou rôle pour « ${esc(raw)} »</div>`;sugg.hidden=false;qEl.setAttribute("aria-expanded","true");
+ const on=document.getElementById("sg-"+ui.si);if(on){on.scrollIntoView({block:"nearest"});qEl.setAttribute("aria-activedescendant",on.id)}else qEl.removeAttribute("aria-activedescendant")}
+function qKey(e){const items=sugg.querySelectorAll(".sg");
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(sugg.hidden){suggest();return}e.preventDefault();const n=items.length;if(!n)return;ui.si=e.key==="ArrowDown"?(ui.si+1)%n:(ui.si<=0?n-1:ui.si-1);suggest()}
+ else if(e.key==="Enter"){e.preventDefault();const a=items[ui.si>=0?ui.si:0];if(a){location.hash=a.getAttribute("href").slice(1);closeSugg();qEl.value="";qEl.blur()}}
+ else if(e.key==="Escape"){if(!sugg.hidden)closeSugg();else{qEl.value="";qEl.blur()}}}
+qEl.addEventListener("focus",()=>{if(qEl.value.trim())suggest()});
+
+// ===== Navigation =====
+const STACK=[location.hash];
+function navState(){const b=document.getElementById("bback"),h=document.getElementById("bhome");const home=!location.hash.slice(1);b.disabled=home&&STACK.length<=1;h.disabled=home}
+document.getElementById("bhome").addEventListener("click",()=>{location.hash=""});
+document.getElementById("bback").addEventListener("click",()=>{if(STACK.length>1)history.back();else location.hash=""});
+
+// ===== Connexion par prénom =====
+const loginEl=document.getElementById("login");
+function meChip(){const b=document.getElementById("me");if(!ME){b.innerHTML=`Se connecter`;return}
+ b.innerHTML=`<span class="dot" style="--h:${hue(ME)}">${esc(ini(ME))}</span><span class="pn" style="--h:${hue(ME)}">${esc(ME)}</span><small>▾</small>`;b.setAttribute("aria-label",`Connecté·e en tant que ${ME}. Changer de prénom`)}
+function loginLists(){const L=(DATA.personnes||[]).slice().sort(fr);const others=members().filter(m=>!L.some(x=>norm(x)===norm(m))).sort(fr);return {L,others}}
+function lprev(){const v=ui.lval==="__autre"?(document.getElementById("lautre")||{}).value||"":ui.lval;const el=document.getElementById("lprev");if(el)el.innerHTML=v.trim()?`Tu apparaîtras comme ${P(v.trim())}`:""}
+function renderLogin(){const cur=document.getElementById("lsel");if(cur)ui.lval=cur.value;const ca=document.getElementById("lautre");if(ca)ui.lautre=ca.value;
+ const {L,others}=loginLists();const o=n=>`<option value="${esc(n)}"${ui.lval===n?" selected":""}>${esc(n)}</option>`;
+ loginEl.innerHTML=`<form class="lbox" id="lform"><div class="disp lt">Speed Festival</div><label id="lg-t" for="lsel">Je me connecte en tant que</label>
+ <select id="lsel"><option value=""${ui.lval?"":" selected"} disabled>Choisis ton prénom…</option>${L.length?L.map(o).join(""):""}${others.length?(L.length?`<optgroup label="Autres inscrits">${others.map(o).join("")}</optgroup>`:others.map(o).join("")):""}<option value="__autre"${ui.lval==="__autre"?" selected":""}>Je ne suis pas dans la liste…</option></select>
+ ${ui.lval==="__autre"?`<input id="lautre" placeholder="Ton prénom" aria-label="Ton prénom" maxlength="40" autocomplete="given-name" value="${esc(ui.lautre||"")}">`:""}
+ <div class="lprev" id="lprev"></div>${ui.lerr?`<div class="lerr" role="alert">${esc(ui.lerr)}</div>`:""}
+ <button class="btn">C'est parti</button>${ui.lcancel?`<button type="button" class="btn ghost" data-lcancel="1">Annuler</button>`:""}</form>`;lprev()}
+function openLogin(cancel){const {L,others}=loginLists();const all=[...L,...others];const f=all.find(n=>norm(n)===norm(ME));
+ ui.lval=f||(ME?"__autre":"");ui.lautre=f?"":ME;ui.lerr="";ui.lcancel=!!cancel&&!!ME;loginEl.innerHTML="";renderLogin();loginEl.hidden=false;document.body.classList.add("locked");
+ const s=document.getElementById(ui.lval==="__autre"?"lautre":"lsel");if(s)s.focus()}
+function closeLogin(){loginEl.hidden=true;document.body.classList.remove("locked")}
+function submitLogin(){const sel=document.getElementById("lsel").value;const n=(sel==="__autre"?(document.getElementById("lautre")||{}).value||"":sel).trim().replace(/\s+/g," ");
+ if(!n){ui.lerr="Choisis ton prénom dans la liste.";renderLogin();return}
+ ME=n;try{localStorage.setItem(LSME,n)}catch(e){}closeLogin();render()}
+loginEl.addEventListener("change",e=>{if(e.target.id==="lsel"){ui.lval=e.target.value;ui.lerr="";renderLogin();const a=document.getElementById("lautre");if(a)a.focus()}});
+document.getElementById("me").addEventListener("click",()=>openLogin(true));
 const main=document.getElementById("main"),pop=document.getElementById("pop"),syncEl=document.getElementById("sync");
 function render(){hidePop();document.body.classList.toggle("vert",innerWidth<900);
  if(ui.pole&&(ui.pole===BUREAU||DATA.poles.some(q=>q.pole===ui.pole))){const vals={},chk={};document.querySelectorAll("#addf input,#addf textarea,#dform input,.rform input").forEach(e=>{if(e.type==="checkbox")chk[e.id]=e.checked;else vals[e.id]=e.value});
   main.innerHTML=poleView(ui.pole);for(const k in vals){const e=document.getElementById(k);if(e)e.value=vals[k]}for(const k in chk){const e=document.getElementById(k);if(e)e.checked=chk[k]}}
  else if(ui.view==="admin"){main.innerHTML=adminView();const f=document.getElementById(ui.adminOK?"aq":"a-code");if(f&&ui.afocus){f.focus();f.setSelectionRange&&f.value&&f.setSelectionRange(f.value.length,f.value.length)}}
  else if(ui.view==="deadlines")main.innerHTML=allDeadlinesView();
+ else if(ui.view==="personne")main.innerHTML=personView(allPeople().find(n=>slug(n)===ui.person)||ui.person.replace(/-/g," "));
  else main.innerHTML=tree();
- document.querySelectorAll(".plan[data-sl]").forEach(e=>{e.scrollLeft=+e.dataset.sl})}
-function focusDl(){if(!ui.focusDl)return;const el=document.getElementById("dl-"+ui.focusDl);if(el)el.scrollIntoView({block:"center"})}
+ document.querySelectorAll(".plan[data-sl]").forEach(e=>{e.scrollLeft=+e.dataset.sl});navState();meChip()}
+function focusDl(){const id=ui.focusDl?"dl-"+ui.focusDl:ui.focusRole?"role-"+ui.focusRole:"";if(!id)return;const el=document.getElementById(id);if(el)el.scrollIntoView({block:"center"})}
 function setSync(state,text){syncEl.className="sync "+state;syncEl.querySelector("span").textContent=text}
 function hm(){const d=new Date();return d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0")}
-function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm())}
+function accept(d){if(!d||!Array.isArray(d.rows))throw new Error("format");if(!d.poles||!d.poles.length)d.poles=FALLBACK.poles;DATA=d;live=true;try{localStorage.setItem(LSD,JSON.stringify(d))}catch(e){}setSync("on","Synchronisé avec le Google Sheet à "+hm());if(!loginEl.hidden)renderLogin()}
 async function load(){if(!SHEET_API){setSync("","Données intégrées (Google Sheet pas encore relié)");return}
  setSync("","Lecture du Google Sheet…");try{const r=await fetch(SHEET_API,{cache:"no-store"});accept(await r.json());render();focusDl()}catch(e){setSync("err","Google Sheet injoignable, dernière copie affichée")}}
-async function send(body){const ci=document.getElementById("code");const code=ci?ci.value.trim():getCode();try{localStorage.setItem(LSC,code)}catch(e){}
+async function send(body){if(!ME){openLogin(false);return false}
  ui.busy=true;ui.msg="";render();
- try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});const d=await r.json();
+ try{const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({par:ME,...body})});const d=await r.json();
   if(!d.ok)throw new Error(d.error||"Refusé");accept(d);ui.busy=false;ui.err=false;return true}
  catch(e){ui.busy=false;ui.err=true;const net=e instanceof TypeError;
   ui.msg="Échec : "+(net?"le Google Sheet n'a pas répondu correctement (erreur réseau ou du script). Recharge la page pour vérifier si la modification est passée.":(e.message||"réseau"));
@@ -658,20 +820,20 @@ function crash(o,ix,iy,W,H){const R=Math.random,TAU=Math.PI*2;
  setTimeout(()=>o.remove(),hold+1700)}
 window.f1Start=f1Start;
 function fromHash(){const hf=decodeURIComponent(location.hash.slice(1));const [h,sub]=hf.split("/");const p=h.startsWith("pole-")?[BUREAU,...DATA.poles.map(q=>q.pole)].find(p=>slug(p)===h.slice(5)):null;
- Object.assign(ui,{view:h==="deadlines"?"deadlines":h==="admin"?"admin":null,join:null,derr:null,dpending:null,djust:null,dedit:null,focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
+ Object.assign(ui,{view:h==="deadlines"?"deadlines":h==="admin"?"admin":h.startsWith("personne-")?"personne":null,person:h.startsWith("personne-")?h.slice(9):null,focusRole:sub&&sub.startsWith("role-")?sub.slice(5):null,jpending:null,join:null,derr:null,dpending:null,djust:null,dedit:null,focusDl:sub&&sub.startsWith("dl-")?sub.slice(3):null,pole:p||null,phase:"tous",confirm:null,adding:false,msg:"",err:false,radd:null,dadding:false,dconfirm:null})}
 function open(p){location.hash="pole-"+slug(p)}
 function close(){if(ui.pole)location.hash=""}
-window.addEventListener("hashchange",()=>{fromHash();render();window.scrollTo(0,0);focusDl()});
+window.addEventListener("hashchange",()=>{const h=location.hash;if(STACK.length>1&&STACK[STACK.length-2]===h)STACK.pop();else STACK.push(h);fromHash();render();window.scrollTo(0,0);focusDl()});
 function hidePop(){pop.hidden=true;pop.dataset.m=""}
 function showPop(b){const n=b.dataset.m;if(pop.dataset.m===n&&!pop.hidden){hidePop();return}
- const rs=DATA.rows.filter(r=>(r.membres||[]).includes(n)).map(r=>r.role+" ("+r.pole+")");
- pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;pop.hidden=false;pop.dataset.m=n;
+ const rs=DATA.rows.filter(r=>(r.membres||[]).some(m=>norm(m)===norm(n))).map(r=>r.role+" ("+r.pole+")");
+ pop.innerHTML=`<b>${esc(n)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span><a href="#personne-${slug(n)}">Voir sa fiche →</a>`;pop.hidden=false;pop.dataset.m=n;
  const rc=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("click",async e=>{const t=e.target;{const fb=t.closest("button[data-dfait]");if(fb){if(ui.dpending)return;const fx=fb.dataset.dfait,v=fb.dataset.v==="1";const d=(DATA.deadlines||[]).find(x=>x.id===fx);
+document.addEventListener("click",async e=>{const t=e.target;if(!t.closest(".srch"))closeSugg();if(t.closest("#sugg a")){closeSugg();qEl.value="";return}if(t.closest("[data-lcancel]")){closeLogin();return}{const af=t.closest("[data-afilt]");if(af){ui.afilt=af.dataset.afilt;render();return}}{const fb=t.closest("button[data-dfait]");if(fb){if(ui.dpending)return;const fx=fb.dataset.dfait,v=fb.dataset.v==="1";const d=(DATA.deadlines||[]).find(x=>x.id===fx);
  ui.dpending=fx;ui.derr=null;ui.djust=null;render();const ok=await send({action:"doneDeadline",id:fx,fait:v});ui.dpending=null;
  if(ok){ui.err=false;ui.msg="";ui.djust=fx;render();setTimeout(()=>{if(ui.djust===fx){ui.djust=null}},900);if(v)chillOut()}
- else{const m=/Action inconnue/.test(ui.msg)?"le script Google n'est pas à jour.":/code/i.test(ui.msg)?"code d'équipe incorrect (champ en haut de la page).":ui.msg.replace(/^Échec : /,"");ui.derr={id:fx,msg:m};ui.msg="";render()}return}}{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
+ else{const m=/Action inconnue/.test(ui.msg)?"le script Google n'est pas à jour.":ui.msg.replace(/^Échec : /,"");ui.derr={id:fx,msg:m};ui.msg="";render()}return}}{const g=t.closest("[data-go]");if(g&&!t.closest("a")){location.hash=g.dataset.go.slice(1);return}}if(t.closest("[data-dfreset]")){DF.pole=DF.from=DF.to=DF.etat="";render();return}const bb=t.closest(".bub");if(bb){e.stopPropagation();showPop(bb);return}if(!t.closest("#pop"))hidePop();
  const pb=t.closest("[data-pole]");if(pb){open(pb.dataset.pole);return}
  const ph=t.closest("[data-phase]");if(ph){ui.phase=ph.dataset.phase;render();return}
  const d=t.closest("[data-del]");if(d){ui.confirm=d.dataset.del;render();return}
@@ -686,23 +848,21 @@ document.addEventListener("click",async e=>{const t=e.target;{const fb=t.closest
  if(t.closest("[data-dclose]")){ui.dadding=false;render();return}
  const at=t.closest("[data-atab]");if(at){ui.atab=at.dataset.atab;render();return}
  if(t.closest("[data-alogout]")){ui.adminOK=false;try{sessionStorage.removeItem(LSA)}catch(x){}render();return}
- const jb=t.closest("[data-join]");if(jb){ui.join=jb.dataset.join;ui.msg="";render();const i=document.getElementById("j-"+ui.join);if(i){i.focus();i.select()}return}
- if(t.closest("[data-jclose]")){ui.join=null;render();return}
+ const jb=t.closest("[data-join],[data-leave]");if(jb){if(ui.busy)return;const join=!!jb.dataset.join,key=jb.dataset.join||jb.dataset.leave;const r=DATA.rows.find(r=>String(r.row||r.role)===key);if(!r)return;
+  ui.jpending=key;const ok=await send({action:join?"join":"leave",row:r.row,role:r.role,pole:r.pole,nom:ME});ui.jpending=null;
+  if(ok){ui.err=false;ui.msg=join?`C'est fait ${ME}, tu es inscrit·e sur « ${r.role} ».`:`Tu n'es plus inscrit·e sur « ${r.role} ».`}render();return}
  const de=t.closest("[data-dedit]");if(de){ui.dedit=de.dataset.dedit;ui.dconfirm=null;ui.msg="";render();const i=document.getElementById("e-titre");if(i)i.focus();return}
  if(t.closest("[data-eclose]")){ui.dedit=null;render();return}
  const dd=t.closest("[data-ddel]");if(dd){ui.dconfirm=dd.dataset.ddel;render();return}
  if(t.closest("[data-dcancel]")){ui.dconfirm=null;render();return}
  const dok=t.closest("[data-dok]");if(dok){if(await send({action:"delDeadline",id:dok.dataset.dok})){ui.dconfirm=null;ui.msg="Deadline supprimée.";render()}return}});
 document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.dataset.df;if(!k)return;DF[k]=e.target.value;if(k!=="pole"&&DF.from&&DF.to&&DF.from>DF.to){if(k==="from")DF.to=DF.from;else DF.from=DF.to}const id=k;render();const el=document.querySelector(`[data-df="${id}"]`);if(el)el.focus()});
-document.addEventListener("input",e=>{if(e.target.id==="aq"){ui.aq=e.target.value;ui.afocus=true;render();ui.afocus=false;return}if(e.target.id==="code"){try{localStorage.setItem(LSC,e.target.value.trim())}catch(x){}}});
+document.addEventListener("input",e=>{if(e.target.id==="aq"){ui.aq=e.target.value;ui.afocus=true;render();ui.afocus=false;return}if(e.target.id==="q"){ui.si=-1;suggest();return}if(e.target.id==="lautre"){lprev();return}});
 document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target;
+ if(F.id==="lform"){submitLogin();return}
  if(F.classList.contains("rform")){const v=F.querySelector("input").value.trim();if(!v)return;const r=DATA.rows.find(r=>String(r.row||r.role)===F.dataset.rk);if(!r)return;
-  if(await send({action:"addRedev",row:r.row,role:r.role,pole:r.pole,phase:F.dataset.ph,text:v})){ui.radd=null;ui.msg=`Redevabilité ajoutée à « ${r.role} ».`;render()}return}
+  if(await send({action:"addRedev",row:r.row,role:r.role,pole:r.pole,phase:F.dataset.ph,text:v})){ui.radd=null;ui.msg=`Redevabilité ajoutée à « ${r.role} », proposée par ${ME}.`;render()}return}
  if(F.id==="aform"){const c=document.getElementById("a-code").value.trim();if(!c)return;await adminLogin(c);return}
- if(F.classList.contains("jform")){const nom=F.querySelector("input").value.trim();if(!nom)return;const r=DATA.rows.find(r=>String(r.row||r.role)===F.dataset.jk);if(!r)return;
-  if((r.membres||[]).some(m=>m.toLowerCase()===nom.toLowerCase())){ui.join=null;ui.err=false;ui.msg=`${nom} est déjà inscrit·e sur « ${r.role} ».`;render();return}
-  try{localStorage.setItem(LSME,nom)}catch(x){}
-  if(await send({action:"join",row:r.row,role:r.role,pole:r.pole,nom})){ui.join=null;ui.err=false;ui.msg=`Bienvenue ${nom} ! Tu es inscrit·e sur « ${r.role} ».`;render()}return}
  if(F.classList.contains("eform")){const date=document.getElementById("e-date").value,titre=document.getElementById("e-titre").value.trim();if(!date||!titre){ui.err=true;ui.msg="Date et intitulé obligatoires.";render();return}
   const roles=[...F.querySelectorAll(".picks input:checked")].map(i=>i.value);
   if(await send({action:"editDeadline",id:F.dataset.id,date,titre,roles})){ui.dedit=null;ui.msg=`Deadline « ${titre} » modifiée.`;render()}return}
@@ -711,14 +871,14 @@ document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target
   if(await send({action:"addDeadline",pole:ui.pole,date,titre,roles})){ui.dadding=false;ui.msg=`Deadline « ${titre} » ajoutée.`;render();f1Start()}return}
  if(F.id!=="addf")return;const v=id=>document.getElementById(id).value.trim();const lines=id=>v(id).split("\n").map(s=>s.trim()).filter(Boolean);
  const role=v("f-role");if(!role){ui.err=true;ui.msg="Donne un nom au rôle.";render();return}
- const body={action:"add",pole:ui.pole,role,why:v("f-why"),avant:lines("f-avant"),pendant:lines("f-pendant"),membres:v("f-mem").split(",").map(s=>s.trim()).filter(Boolean).slice(0,3)};
+ const body={action:"add",pole:ui.pole,role,why:v("f-why"),avant:lines("f-avant"),pendant:lines("f-pendant"),membres:v("f-mem").split(",").map(s=>s.trim()).filter(Boolean)};
  if(await send(body)){ui.adding=false;ui.err=false;ui.msg=`« ${role} » ajouté au Google Sheet.`;render()}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!pop.hidden)hidePop();else if(ui.radd||ui.dadding||ui.adding){ui.radd=null;ui.dadding=false;ui.adding=false;render()}else if(ui.pole)close()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="q"){qKey(e);return}if(!loginEl.hidden){if(e.key==="Escape"&&ui.lcancel)closeLogin();return}if(e.key==="Escape"){if(!pop.hidden)hidePop();else if(ui.radd||ui.dadding||ui.adding){ui.radd=null;ui.dadding=false;ui.adding=false;render()}else if(ui.pole)close()}});
 document.addEventListener("scroll",hidePop,{passive:true,capture:true});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("speed-orga-theme",t)}catch(e){}const b=document.getElementById("theme");if(b){b.textContent=t==="dark"?"☀️ Mode clair":"🌙 Mode sombre";b.setAttribute("aria-label",t==="dark"?"Passer en mode clair":"Passer en mode sombre")}}
 document.getElementById("theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));setTheme(document.documentElement.dataset.theme||"light");
-fromHash();render();focusDl();load();if(getAdm()&&SHEET_API)adminLogin(getAdm(),true);
+fromHash();render();focusDl();openLogin(false);load();if(getAdm()&&SHEET_API)adminLogin(getAdm(),true);
 }
 </script>
 </body>

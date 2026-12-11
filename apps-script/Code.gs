@@ -36,8 +36,8 @@ function doPost_(e) {
     if (!ca) return json_({ ok: false, error: "Le code back-office n'est pas encore défini (propriété CODE_ADMIN du script)" });
     return json_({ ok: b.codeAdmin === ca, error: b.codeAdmin === ca ? '' : 'Code back-office incorrect' });
   }
-  const code = PropertiesService.getScriptProperties().getProperty('CODE');
-  if (code && b.code !== code) return json_({ ok: false, error: "Code d'équipe incorrect" });
+  // Plus de code d'équipe : toute modification est une proposition signée par le prénom connecté.
+  if (!String(b.par || b.nom || '').trim()) return json_({ ok: false, error: 'Connecte-toi avec ton prénom pour proposer une modification' });
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Le tableau est occupé, réessaie dans quelques secondes' });
   try {
@@ -45,17 +45,19 @@ function doPost_(e) {
     if (b.action === 'add') {
       const role = String(b.role || '').trim(), pole = String(b.pole || '').trim();
       if (!role || !pole) return json_({ ok: false, error: 'Nom du rôle et pôle obligatoires' });
-      const m = (b.membres || []).slice(0, 3);
-      const ligne = [role, pole, b.why || '', (b.avant || []).join('\n'), (b.pendant || []).join('\n'), m[0] || '', m[1] || '', m[2] || '', b.ext || ''];
+      const m = membres_(b.membres || []);
+      const ligne = [role, pole, b.why || '', (b.avant || []).join('\n'), (b.pendant || []).join('\n'), m.join(', '), '', '', b.ext || ''];
       const vals = sh.getDataRange().getValues();
       let dernier = 0;
       for (let i = 1; i < vals.length; i++) if (String(vals[i][COL.pole - 1]).trim() === pole) dernier = i + 1;
       if (dernier) { sh.insertRowAfter(dernier); sh.getRange(dernier + 1, 1, 1, ligne.length).setValues([ligne]); }
       else sh.appendRow(ligne);
+      journal_(b.par, 'a ajouté un rôle', role + ' (' + pole + ')');
     } else if (b.action === 'delete') {
       const r = verifLigne_(sh, b);
       if (typeof r === 'string') return json_({ ok: false, error: r });
       sh.deleteRow(r);
+      journal_(b.par, 'a supprimé un rôle', b.role + ' (' + b.pole + ')');
     } else if (b.action === 'addRedev' || b.action === 'delRedev') {
       const r = verifLigne_(sh, b);
       if (typeof r === 'string') return json_({ ok: false, error: r });
@@ -64,29 +66,38 @@ function doPost_(e) {
       if (!col || !texte) return json_({ ok: false, error: 'Moment ou texte manquant' });
       const cell = sh.getRange(r, col);
       const lignes = String(cell.getValue() || '').split('\n').map((x) => x.trim()).filter(String);
-      if (b.action === 'addRedev') lignes.push(texte);
+      const par = String(b.par || '').trim().slice(0, 40);
+      if (b.action === 'addRedev') { lignes.push(par ? texte + ' (proposé par ' + par + ')' : texte); journal_(par, 'a proposé une redevabilité', b.role + ' (' + b.pole + ') : ' + texte); }
       else {
         const i = lignes.indexOf(texte);
         if (i < 0) return json_({ ok: false, error: 'Redevabilité introuvable, recharge la page' });
         lignes.splice(i, 1);
+        journal_(b.par, 'a retiré une redevabilité', b.role + ' (' + b.pole + ') : ' + texte);
       }
       cell.setValue(lignes.join('\n'));
-    } else if (b.action === 'join') {
-      // Inscription : ajoute le prénom dans la première case Membres libre (F à H)
+    } else if (b.action === 'join' || b.action === 'leave') {
+      // Inscriptions sans limite : tous les prénoms sont rangés dans la colonne F, séparés par des virgules
       const r = verifLigne_(sh, b);
       if (typeof r === 'string') return json_({ ok: false, error: r });
       const nom = String(b.nom || '').trim().slice(0, 40);
       if (!nom) return json_({ ok: false, error: 'Prénom obligatoire' });
-      const cases = sh.getRange(r, COL.m1, 1, 3).getValues()[0].map((x) => String(x || '').trim());
-      if (cases.some((x) => x.toLowerCase() === nom.toLowerCase())) return json_({ ok: false, error: nom + ' est déjà inscrit·e sur ce rôle' });
-      const libre = cases.indexOf('');
-      if (libre < 0) return json_({ ok: false, error: 'Rôle complet (3 personnes maximum)' });
-      sh.getRange(r, COL.m1 + libre).setValue(nom);
+      const liste = membres_(sh.getRange(r, COL.m1, 1, 3).getValues()[0]);
+      const i = liste.findIndex((x) => x.toLowerCase() === nom.toLowerCase());
+      if (b.action === 'join') {
+        if (i >= 0) return json_({ ok: false, error: nom + ' est déjà inscrit·e sur ce rôle' });
+        liste.push(nom);
+      } else {
+        if (i < 0) return json_({ ok: false, error: nom + " n'est pas inscrit·e sur ce rôle" });
+        liste.splice(i, 1);
+      }
+      sh.getRange(r, COL.m1, 1, 3).setValues([[liste.join(', '), '', '']]);
+      journal_(nom, b.action === 'join' ? "s'est inscrit·e" : "s'est retiré·e", b.role + ' (' + b.pole + ')');
     } else if (b.action === 'addDeadline') {
       const pole = String(b.pole || '').trim(), titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
       if (!pole || !titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Pôle, date et intitulé obligatoires' });
       const d = date.split('-').map(Number);
       feuilleDeadlines_().appendRow([pole, new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', '), Utilities.getUuid().slice(0, 8)]);
+      journal_(b.par, 'a ajouté une deadline', titre + ' (' + pole + ', ' + date + ')');
     } else if (b.action === 'editDeadline' || b.action === 'doneDeadline') {
       const sd = feuilleDeadlines_();
       const v = sd.getDataRange().getValues();
@@ -98,17 +109,19 @@ function doPost_(e) {
         const regle = cell.getDataValidation();
         const caseACocher = regle && regle.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.CHECKBOX;
         cell.setValue(caseACocher ? !!b.fait : (b.fait ? 'oui' : ''));
+        journal_(b.par, b.fait ? 'a terminé une deadline' : 'a remis une deadline à faire', String(v[r - 1][2]) + ' (' + String(v[r - 1][0]) + ')');
       } else {
         const titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
         if (!titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Date et intitulé obligatoires' });
         const d = date.split('-').map(Number);
         sd.getRange(r, 2, 1, 3).setValues([[new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', ')]]);
+        journal_(b.par, 'a modifié une deadline', titre + ' (' + String(v[r - 1][0]) + ', ' + date + ')');
       }
     } else if (b.action === 'delDeadline') {
       const sd = feuilleDeadlines_();
       const v = sd.getDataRange().getValues();
       let trouve = 0;
-      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][4] || 'l' + (i + 1)) === String(b.id)) { sd.deleteRow(i + 1); trouve = 1; break; }
+      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][4] || 'l' + (i + 1)) === String(b.id)) { sd.deleteRow(i + 1); trouve = 1; journal_(b.par, 'a supprimé une deadline', String(v[i][2]) + ' (' + String(v[i][0]) + ')'); break; }
       if (!trouve) return json_({ ok: false, error: 'Deadline introuvable, recharge la page' });
     } else {
       return json_({ ok: false, error: 'Action inconnue' });
@@ -134,7 +147,7 @@ function lireTout_() {
       row: i + 1, role, pole,
       why: String(v[COL.why - 1] || '').trim(),
       avant: lignes(v[COL.avant - 1]), pendant: lignes(v[COL.pendant - 1]),
-      membres: [v[COL.m1 - 1], v[COL.m2 - 1], v[COL.m3 - 1]].map((x) => String(x || '').trim()).filter(String),
+      membres: membres_([v[COL.m1 - 1], v[COL.m2 - 1], v[COL.m3 - 1]]),
       ext: String(v[COL.ext - 1] || '').trim(),
     });
   }
@@ -163,7 +176,7 @@ function lireTout_() {
       });
     }
   }
-  return { rows, poles, deadlines, maj: new Date().toISOString() };
+  return { rows, poles, deadlines, personnes: personnes_(), activite: activite_(), maj: new Date().toISOString() };
 }
 
 function verifLigne_(sh, b) {
@@ -264,4 +277,47 @@ function remiseAZeroDeadlines() {
   const n = sd.getLastRow();
   if (n > 1) sd.deleteRows(2, n - 1);
   sd.appendRow(['Bureau et comité de pilotage', new Date(2027, 7, 27), 'Speed Festival', '', Utilities.getUuid().slice(0, 8), '']);
+}
+
+// ----- Prénoms, inscriptions, journal d'activité -----
+const FEUILLE_PERSONNES = ['Prénoms', 'Feuille 2']; // le premier onglet trouvé donne la liste du sélecteur (colonne A)
+const FEUILLE_ACTIVITE = 'Activité'; // Date | Qui | Action | Détail
+
+function membres_(cases) {
+  const out = [];
+  cases.forEach((c) => String(c || '').split(',').map((x) => x.trim()).filter(String).forEach((x) => {
+    if (!out.some((y) => y.toLowerCase() === x.toLowerCase())) out.push(x);
+  }));
+  return out;
+}
+
+function personnes_() {
+  const ss = SpreadsheetApp.getActive();
+  for (const nom of FEUILLE_PERSONNES) {
+    const sh = ss.getSheetByName(nom);
+    if (!sh || sh.getLastRow() < 1) continue;
+    const vals = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map((r) => String(r[0] || '').trim()).filter(String);
+    const liste = vals.filter((x, i) => !(i === 0 && /^(prénoms?|noms?|membres?|personnes?|qui)$/i.test(x)));
+    return [...new Set(liste)];
+  }
+  return [];
+}
+
+function journal_(qui, action, detail) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(FEUILLE_ACTIVITE);
+  if (!sh) {
+    sh = ss.insertSheet(FEUILLE_ACTIVITE);
+    sh.getRange(1, 1, 1, 4).setValues([['Date', 'Qui', 'Action', 'Détail']]).setFontWeight('bold');
+    sh.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
+  }
+  sh.appendRow([new Date(), String(qui || '?').slice(0, 40), action, String(detail || '').slice(0, 300)]);
+}
+
+function activite_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FEUILLE_ACTIVITE);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const n = Math.min(200, sh.getLastRow() - 1);
+  return sh.getRange(sh.getLastRow() - n + 1, 1, n, 4).getValues().reverse()
+    .map(([d, qui, action, detail]) => ({ date: d instanceof Date ? d.toISOString() : String(d), qui: String(qui), action: String(action), detail: String(detail) }));
 }
