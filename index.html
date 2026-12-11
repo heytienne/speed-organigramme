@@ -4,130 +4,161 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organigramme Speed Festival</title>
-<meta name="claude:search" content="Organigramme interactif d'un festival de musique : les pôles regroupés par thème, chaque rôle avec sa raison d'être et ses redevabilités avant et pendant le festival. On coche les redevabilités, on ajoute des tâches à une petite to-do list par rôle et on suit l'avancement de chaque pôle. Ressemble à un tableau de bord d'équipe ou à une affiche de line-up.">
+<meta name="claude:search" content="Organigramme interactif d'un festival de musique, présenté en arbre : le festival, ses groupes thématiques, leurs pôles puis les rôles de chaque pôle. On navigue de branche en branche, on ouvre la fiche d'un rôle avec sa raison d'être, ses redevabilités et une petite to-do, et on voit les membres en bulles d'initiales. Ressemble à un organigramme d'entreprise coloré.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday team tool, festival energy kept in the type
-   IDEA a festival line-up poster: each pôle is a stage, its roles the acts
-   PICTURE the overview board: themed columns of pôles with progress meters
+   IDEA a printed org chart pinned in the production office: boxes, stems and branches
+   PICTURE the tree itself, one branch per page: festival > groups > poles > roles
    COLOUR white / near-black ground, ink, the sheet's own chip colours per theme, orange accent
    TYPE Anton display + Inter text
-   LAYOUT sidebar of pôles + main view on laptop; chips row then content on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121016);--ink:light-dark(#17151c,#f1eff5);--mut:light-dark(#5d5a66,#a8a4b3);--line:light-dark(#e4e2ea,#2b2833);--card:light-dark(#f6f5f9,#1b1921);--acc:#ff4f1f}
+   LAYOUT tree centred under its root on laptop; indented vertical tree on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121016);--ink:light-dark(#17151c,#f1eff5);--mut:light-dark(#5d5a66,#a8a4b3);--line:light-dark(#e4e2ea,#2b2833);--card:light-dark(#f6f5f9,#1b1921);--wire:light-dark(#b9b5c4,#4a4655);--acc:#ff4f1f;--gap:16px;--drop:26px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px max(3vw,16px);border-bottom:1px solid var(--line)}
-.top h1{font-size:clamp(28px,4vw,40px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px max(3vw,16px);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(26px,3.6vw,38px)}
+.top h1 a{color:inherit;text-decoration:none}
 .top h1 span{color:var(--acc)}
 .glob{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;white-space:nowrap}
 .glob .bar{width:140px}
 .search{margin-left:auto;flex:0 1 260px}
 .search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
-.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100svh - 82px)}
-nav{border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;align-self:start;max-height:100svh;overflow:auto}
-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 10px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500;font-size:15px}
-nav a:hover{background:var(--card)}
-nav a[aria-current=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
-nav a .pc{margin-left:auto;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgb(0 0 0 / .15)}
-nav .gl{font-size:13px;color:var(--mut);margin:14px 10px 4px}
-main{padding:24px max(3vw,16px) 60px}
-main>*{max-width:1900px}
-.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .4s}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;align-items:start}
-.grp{border-radius:16px;padding:16px;background:var(--gbg);color:var(--gfg)}
-.grp h2{font-size:26px;margin-bottom:12px}
-.pole{display:block;width:100%;text-align:left;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;margin-top:10px;box-shadow:0 1px 0 rgb(0 0 0 / .08)}
-.pole:hover{outline:2px solid var(--gfg)}
-.pole:focus-visible,.bub:focus-visible,nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.pole h3{font-size:24px}
-.pole .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin:4px 0 8px}
-.ph{display:flex;flex-wrap:wrap;align-items:end;gap:10px 20px;margin-bottom:6px}
-.ph h2{font-size:clamp(36px,6vw,56px)}
-.ph .chip{margin-bottom:8px}
-.pstat{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin-bottom:22px;max-width:520px}
-.pstat .bar{flex:1}
-.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-.role{background:var(--card);border-radius:14px;padding:18px;border-top:6px solid var(--gbg)}
-.role.core{background:var(--ink);color:var(--bg);border-top:6px solid var(--gbg)}
-.role.core .sec,.role.core .empty,.role.core .rde.todo,.role.core .mem,.role.core .del,.role.core li.done span{color:color-mix(in srgb,var(--bg) 68%,var(--ink))}
-.role.core .mem{border-top-color:color-mix(in srgb,var(--bg) 25%,var(--ink))}
-.role.core .add input{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,var(--ink))}
-.role.core .add button{background:var(--gbg);color:var(--gfg)}
-.role.core .del:hover{background:color-mix(in srgb,var(--bg) 15%,var(--ink))}
+main{padding:18px max(3vw,16px) 60px;max-width:1500px;margin:0 auto}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;margin-bottom:22px;color:var(--mut)}
+.crumbs a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 0}
+.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{color:var(--wire)}
+.crumbs b{color:var(--ink)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+/* tree */
+.tree{display:flex;flex-direction:column;align-items:center}
+.kids{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap);width:100%;margin-top:var(--drop);padding-top:var(--drop)}
+.kids::before{content:"";position:absolute;top:0;left:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);right:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);border-top:2px solid var(--wire)}
+.kids::after{content:"";position:absolute;top:calc(var(--drop) * -1);left:50%;height:var(--drop);border-left:2px solid var(--wire)}
+.col{position:relative;display:flex;flex-direction:column}
+.col::before{content:"";position:absolute;top:calc(var(--drop) * -1);left:50%;height:var(--drop);border-left:2px solid var(--wire)}
+.stack{display:grid;gap:10px;margin-left:18px;padding:10px 0 0 16px}
+.stack>*{position:relative}
+.stack>*::before{content:"";position:absolute;left:-18px;top:-10px;width:16px;height:calc(50% + 10px);border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:8px}
+.stack>*:not(:last-child)::after{content:"";position:absolute;left:-18px;top:50%;bottom:-10px;border-left:2px solid var(--wire)}
+.col.chain{gap:14px}
+.col.chain>.node+.node::before{content:"";position:absolute;left:50%;top:-16px;height:14px;border-left:2px solid var(--wire)}
+/* nodes */
+.node{position:relative;display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgb(0 0 0 / .06)}
+.node[data-href],.node[data-role]{cursor:pointer}
+.node[data-href]:hover,.node[data-role]:hover{border-color:var(--wire);box-shadow:0 3px 10px rgb(0 0 0 / .1)}
+.node:focus-visible,.bub:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.n-root{background:var(--ink);color:var(--bg);border:0;padding:16px 26px;text-align:center;min-width:260px}
+.n-root h2{font-size:34px}
+.n-root p{margin:2px 0 8px;font-size:14px;opacity:.75}
+.n-root .bar{background:color-mix(in srgb,var(--bg) 25%,var(--ink))}
+.n-grp{background:var(--gbg);color:var(--gfg);border:0;text-align:center;padding:12px}
+.n-grp h3{font-size:21px}
+.n-grp p{margin:2px 0 0;font-size:13px;font-weight:600;opacity:.85}
+.n-grp.big{padding:16px 28px;min-width:260px}
+.n-grp.big h3{font-size:32px}
+.n-pole{border-left:6px solid var(--gbg)}
+.n-pole h3{font-size:21px}
+.n-pole .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:13px;color:var(--mut);margin:4px 0 6px}
+.n-pole .meta span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.n-pole .meta .bubs{flex-wrap:nowrap}
+.n-pole.big{text-align:center;border:0;background:var(--gbg);color:var(--gfg);padding:16px 26px;min-width:240px}
+.n-pole.big h2{font-size:clamp(30px,4vw,44px)}
+.n-pole.big p{margin:2px 0 8px;font-size:14px;font-weight:600}
+.n-pole.big .bar{background:color-mix(in srgb,var(--gfg) 18%,var(--gbg))}
+.n-leaf{font-size:14px;font-weight:500;padding:7px 10px;border-radius:9px;background:var(--card);border-color:transparent;box-shadow:none}
+.n-role{border-top:5px solid var(--gbg);padding:12px 14px}
+.n-role h3{font-size:20px;margin-bottom:6px}
+.n-role .why{font-size:13px;color:var(--mut);margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.n-role .why.todo{font-style:italic}
+.n-role .td{font-size:12px;color:var(--mut);margin-top:6px}
+/* respo + scribe beside the pole */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%}
+.staff{position:relative;border:1.5px dashed var(--wire);border-radius:12px;padding:10px 12px;background:var(--card);max-width:330px}
+.staff.l{justify-self:end;margin-right:28px}.staff.r{justify-self:start;margin-left:28px}
+.staff.l::after,.staff.r::after{content:"";position:absolute;top:50%;width:28px;border-top:2px dashed var(--wire)}
+.staff.l::after{right:-30px}.staff.r::after{left:-30px}
+.staff b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:17px;margin-bottom:4px}
+.staff .x2{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+/* bubbles */
 .bubs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.bubs.big{margin:8px 0 2px}
-.bub{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
+.bub{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);color:#fff;font:700 11px/1 Inter,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
 .bub::after{content:"";position:absolute;inset:-7px}
 .bubs.big .bub{width:36px;height:36px;font-size:13px}
 .bub:hover{transform:translateY(-1px)}
 .nobody{font-size:13px;color:var(--mut);font-style:italic}
-#pop{position:fixed;z-index:20;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:14px;display:grid;gap:2px}
+#pop{position:fixed;z-index:40;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:14px;display:grid;gap:2px}
 #pop[hidden]{display:none}
 #pop b{font-size:16px}
 #pop span{opacity:.8}
-.core{display:grid;gap:2px;background:var(--card);border-radius:14px;padding:6px 16px;margin-bottom:22px;border-left:6px solid var(--gbg)}
-.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;min-height:48px}
-.crow+.crow{border-top:1px solid var(--line)}
-.cname{font-family:Anton,Impact,sans-serif;font-size:19px;min-width:9em}
-.cextra{font-size:14px;color:var(--mut);flex:1 1 260px}
-.pole .pr{display:flex;align-items:center;gap:6px}
-.pole .bub{width:24px;height:24px;font-size:10px}
-.pole .nobody{font-size:12px}
-.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gbg);color:var(--gfg);margin-bottom:8px}
-.core-roles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:8px}
-.sec2{font-size:14px;font-weight:700;color:var(--mut);margin:6px 0 10px}
+/* role sheet */
+.veil{position:fixed;inset:0;z-index:30;background:rgb(10 8 14 / .45);display:flex;justify-content:flex-end}
+.sheet{width:min(520px,100%);height:100%;overflow:auto;background:var(--bg);padding:20px 22px 40px;box-shadow:-10px 0 30px rgb(0 0 0 / .2);border-top:8px solid var(--gbg)}
+.sheet .x{float:right;width:44px;height:44px;border:0;border-radius:10px;background:var(--card);cursor:pointer;font-size:18px}
+.sheet .where{font-size:14px;color:var(--mut);margin:0 0 6px}
+.sheet .where a{color:inherit}
+.role h3{font-size:30px}
+.rde{margin:10px 0 12px;font-size:16px}
+.rde.todo{color:var(--mut);font-style:italic}
+.sec{font-size:13px;font-weight:700;margin:16px 0 4px;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0}
 .redev li{position:relative;padding:3px 0 3px 18px;font-size:15px}
 .redev li::before{content:"";position:absolute;left:3px;top:.8em;width:7px;height:7px;border-radius:50%;background:light-dark(var(--gfg),var(--gbg))}
-.role.core .redev li::before{background:var(--gbg)}
-.role h3{font-size:24px}
-.tag{font-size:12px;font-weight:600;color:var(--mut);margin-left:6px;font-family:Inter,sans-serif;vertical-align:middle}
-.rde{margin:8px 0 12px;font-size:15px}
-.rde.todo{color:var(--mut);font-style:italic}
-.sec{font-size:13px;font-weight:700;margin:14px 0 4px;color:var(--mut)}
-ul{list-style:none;margin:0;padding:0}
 li label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer;font-size:15px}
 li input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 li.done span{text-decoration:line-through;color:var(--mut)}
-.empty{color:var(--mut);font-size:14px;font-style:italic}
+.empty{color:var(--mut);font-size:14px;font-style:italic;margin:4px 0}
 .todo-l li{display:flex;align-items:flex-start;gap:6px}
 .todo-l li label{flex:1}
 .del{border:0;background:none;color:var(--mut);cursor:pointer;width:32px;height:32px;border-radius:8px;flex:none}
 .del:hover{background:var(--line)}
 .add{display:flex;gap:8px;margin-top:6px}
-.add input{flex:1;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
-.add button{height:40px;padding:0 14px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.mem{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mut);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
-.ext{font-size:13px;margin-top:6px}
-.note{color:var(--mut);font-size:13px;margin-top:28px}
-.back{display:none;align-items:center;gap:6px;min-height:44px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;margin:-8px 0 4px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr;min-height:0}nav{position:sticky;top:0;z-index:5;background:var(--bg);max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(3vw,16px);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}nav::-webkit-scrollbar{display:none}.back{display:inline-flex}.top{padding-block:14px}nav .gl{display:none}nav a{flex:none;white-space:nowrap}nav a .pc{margin-left:4px}.search{flex-basis:100%;margin-left:0}}
-@media(max-width:600px){.glob{flex-basis:100%}.glob .bar{flex:1;width:auto}.ph h2{font-size:clamp(32px,10vw,44px)}.role{padding:14px}.grp{padding:12px}.add button{padding:0 12px}main{padding-top:18px}}
-@media(min-width:1800px){.top h1{font-size:44px}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:16px}
+.add button{height:44px;padding:0 14px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.ext{font-size:14px;margin-top:12px}
+.bubs.big{margin:8px 0 2px}
+/* search results */
+.hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.hits .n-role .in{font-size:12px;color:var(--mut);margin:-2px 0 4px}
+.note{color:var(--mut);font-size:13px;margin-top:34px;text-align:center}
+@media(max-width:1100px){.head{grid-template-columns:1fr 1fr;gap:12px}.head .n-pole.big{grid-column:1/-1;grid-row:1;justify-self:center}.staff{max-width:none}.staff.l,.staff.r{justify-self:stretch;margin:0}.staff.l::after,.staff.r::after{display:none}.head+.kids{margin-top:12px}}
+.vert .tree{align-items:stretch}
+.vert .n-root,.vert .n-grp.big,.vert .n-pole.big{min-width:0;text-align:left}
+.vert .kids{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0 0 18px;padding:0 0 0 16px;width:auto}
+.vert .kids::before,.vert .kids::after,.vert .col::before{display:none}
+.vert .col::before{display:block;left:-18px;top:-12px;width:16px;height:36px;border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:8px}
+.vert .col:not(:last-child)::after{content:"";position:absolute;left:-18px;top:24px;bottom:-12px;border-left:2px solid var(--wire)}
+.vert .col.chain{display:grid;gap:12px}
+.vert .col.chain>.node+.node::before{display:none}
+.vert .head{display:block}
+.vert .head .staff{display:none}
+.vert .head .n-pole.big{width:100%}
+.vert .n-grp{text-align:left}
+@media(max-width:760px){
+.top{padding-block:12px}.search{flex-basis:100%;margin-left:0}.glob{flex-basis:100%}.glob .bar{flex:1;width:auto}
+.sheet{padding:16px 16px 40px}
+}
+.vert .staffm{display:grid}
+.staffm{display:none;grid-template-columns:1fr;gap:10px;margin:12px 0 0 18px;padding-left:16px;border-left:2px dashed var(--wire)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.bub:hover{transform:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Speed Festival <span>·</span> Organigramme</h1>
-  <div class="glob"><span>Avancement global</span><div class="bar"><i id="gbar" style="width:0"></i></div><b id="gpc">0 %</b></div>
+  <h1><a href="#vue">Speed Festival <span>·</span> Organigramme</a></h1>
+  <div class="glob"><span>Avancement des to-do</span><div class="bar"><i id="gbar" style="width:0"></i></div><b id="gpc">0 %</b></div>
   <div class="search"><input id="q" type="search" placeholder="Chercher un rôle, une tâche…" aria-label="Chercher"></div>
 </header>
-<div class="wrap">
-  <nav id="nav" aria-label="Pôles"></nav>
-  <main id="main"></main>
-</div>
+<main id="main"></main>
+<div id="sheet"></div>
 <div id="pop" role="dialog" hidden></div>
-<div hidden>
-</div>
 <script>
 {
 const GROUPS={
@@ -287,72 +318,91 @@ const bubbles=(r,big)=>{const ks=who(r);return ks.length?`<span class="bubs${big
 let S={};let db=null;let shared=false;const LS="speed-orga-v1";
 try{S=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const st=id=>S[id]||(S[id]={done:{},todos:[]});
-const items=r=>[...r.avant.map((t,i)=>["a"+i,t]),...r.pendant.map((t,i)=>["p"+i,t])];
-function prog(roles){let t=0,d=0;for(const r of roles){const s=S[r.id]||{done:{},todos:[]};for(const x of s.todos||[]){t++;if(x.d)d++}}return t?Math.round(100*d/t):0}
+const items=r=>[...r.avant,...r.pendant];
+function prog(roles){let t=0,d=0;for(const r of roles){const s=S[r.id]||{todos:[]};for(const x of s.todos||[]){t++;if(x.d)d++}}return t?Math.round(100*d/t):0}
 function save(id){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(db){try{db.doc("roles/"+id).set(S[id])}catch(e){}}}
-const view=()=>{const h=location.hash.slice(1);return POLES.find(p=>"pole-"+p.id===h)||null};
-function navHTML(){const cur=view();let out=`<a href="#vue" aria-current="${!cur}"><b>Vue d'ensemble</b><span class="pc">${prog(POLES.flatMap(p=>p.roles))} %</span></a>`;
- for(const k in GROUPS){const G=GROUPS[k];out+=`<div class="gl">${esc(G.n)}</div>`;for(const p of POLES.filter(p=>p.g===k))out+=`<a href="#pole-${p.id}" aria-current="${cur===p}"><span class="dot" style="background:${G.bg}"></span>${esc(p.name)}<span class="pc">${prog(p.roles)} %</span></a>`}return out}
-function overview(){let out=`<div class="legend">${Object.values(GROUPS).map(G=>`<span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span>`).join("")}</div><div class="board">`;
- for(const k in GROUPS){const G=GROUPS[k];out+=`<section class="grp" style="--gbg:${G.bg};--gfg:${G.fg}"><h2>${esc(G.n)}</h2>`;
-  for(const p of POLES.filter(p=>p.g===k)){const pc=prog(p.roles);out+=`<div class="pole" role="link" tabindex="0" data-go="${p.id}"><h3>${esc(p.name)}</h3><div class="meta"><span>${p.roles.length-2} rôle${p.roles.length>3?"s":""}</span><span class="pr">Respo ${bubbles(p.roles[0])}</span><span>${pc} %</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}
-  out+=`</section>`}
- return out+`</div><p class="note">Groupes de couleurs repris de la colonne B du tableau. Les noms des groupes sont provisoires.</p><p class="note" id="local-note">Les to-do sont enregistrées dans ce navigateur uniquement. Les membres affichés sont un exemple provisoire.</p>`}
-function roleHTML(r,G,q){const s=st(r.id);const list=(arr)=>arr.length?`<ul class="redev">${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
+const GK=Object.keys(GROUPS);
+const ALL=POLES.flatMap(p=>p.roles);
+const findRole=id=>{for(const p of POLES)for(const r of p.roles)if(r.id===id)return[p,r];return null};
+const gstyle=g=>`--gbg:${GROUPS[g].bg};--gfg:${GROUPS[g].fg}`;
+const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
+const opRoles=p=>p.roles.filter(r=>!r.core);
+const nTodo=r=>(S[r.id]&&S[r.id].todos||[]).filter(x=>!x.d).length;
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith("groupe-")&&GROUPS[h.slice(7)])return{v:"g",g:h.slice(7)};
+ if(h.startsWith("pole-")){const p=POLES.find(p=>p.id===h.slice(5));if(p)return{v:"p",p}}
+ if(h.startsWith("role-")){const f=findRole(h.slice(5));if(f)return{v:"p",p:f[0],r:f[1]}}
+ return{v:"root"}}
+const crumbs=parts=>`<nav class="crumbs" aria-label="Fil d'Ariane">${parts.map((x,i)=>i<parts.length-1?`<a href="${x[1]}">${esc(x[0])}</a><span class="sep">›</span>`:`<b>${esc(x[0])}</b>`).join("")}</nav>`;
+const tree=(top,cols,cls="")=>`<div class="tree">${top}<div class="kids ${cls}" style="--n:${cols.length}">${cols.join("")}</div></div>`;
+function poleNode(p){const pc=prog(p.roles);return `<div class="node n-pole" role="link" tabindex="0" data-href="#pole-${p.id}" style="${gstyle(p.g)}"><h3>${esc(p.name)}</h3><div class="meta"><span>Respo ${bubbles(p.roles[0])}</span><span>${plural(opRoles(p).length,"rôle")}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}
+function grpNode(k,big){const G=GROUPS[k];const ps=POLES.filter(p=>p.g===k);
+ return `<div class="node n-grp${big?" big":""}" role="link" tabindex="0" data-href="#groupe-${k}" style="${gstyle(k)}"><h3>${esc(G.n)}</h3><p>${plural(ps.length,"pôle")}</p></div>`}
+function rootView(){const g=prog(ALL);
+ const top=`<div class="node n-root"><h2>Speed Festival</h2><p>${GK.length} groupes · ${POLES.length} pôles · ${ALL.filter(r=>!r.core).length} rôles</p><div class="bar"><i style="width:${g}%"></i></div></div>`;
+ const cols=GK.map(k=>`<div class="col">${grpNode(k)}<div class="stack">${POLES.filter(p=>p.g===k).map(poleNode).join("")}</div></div>`);
+ return crumbs([["Speed Festival"]])+tree(top,cols)+`<p class="note">Cliquez sur un groupe ou un pôle pour descendre dans la branche. Couleurs reprises de la colonne B du tableau ; noms des groupes provisoires.<br>${shared?"Les to-do sont partagées avec tous ceux qui ouvrent cette page.":"Les to-do sont enregistrées dans ce navigateur uniquement."} Les membres affichés sont un exemple provisoire.</p>`}
+function grpView(k){const ps=POLES.filter(p=>p.g===k);const G=GROUPS[k];
+ const top=`<div class="node n-grp big" style="${gstyle(k)}"><h3>${esc(G.n)}</h3><p>${plural(ps.length,"pôle")}</p></div>`;
+ const cols=ps.map(p=>`<div class="col">${poleNode(p)}<div class="stack">${opRoles(p).map(r=>`<div class="node n-leaf" role="link" tabindex="0" data-href="#role-${r.id}">${esc(r.name)}</div>`).join("")}</div></div>`);
+ return crumbs([["Speed Festival","#vue"],[G.n]])+tree(top,cols)}
+function staff(r,side){const extra=items(r).filter(t=>t!==BUD);
+ return `<div class="staff ${side}"><b>${esc(r.name)}</b>${bubbles(r)}${extra.length?`<span class="x2">${extra.map(esc).join(" · ")}</span>`:""}</div>`}
+function roleNode(r){const n=nTodo(r);return `<div class="node n-role" role="button" tabindex="0" data-role="${r.id}"><h3>${esc(r.name)}</h3>${bubbles(r)}${r.why?`<p class="why">${esc(r.why)}</p>`:`<p class="why todo">Raison d'être à écrire</p>`}${n?`<div class="td">${plural(n,"tâche")} en cours</div>`:""}</div>`}
+function poleView(p){const G=GROUPS[p.g];const ops=opRoles(p);const pc=prog(p.roles);
+ const w=document.getElementById("main").clientWidth||innerWidth;const n=Math.max(1,Math.min(ops.length,w>=1150?4:w>=900?3:2));
+ const per=Math.ceil(ops.length/n);const cols=[];for(let i=0;i<ops.length;i+=per)cols.push(`<div class="col chain">${ops.slice(i,i+per).map(roleNode).join("")}</div>`);
+ const [respo,scribe]=p.roles;
+ const top=`<div class="head">${staff(respo,"l")}<div class="node n-pole big" style="${gstyle(p.g)}"><h2>${esc(p.name)}</h2><p>${plural(ops.length,"rôle")} · ${pc} % des to-do</p><div class="bar"><i style="width:${pc}%"></i></div></div>${staff(scribe,"r")}</div><div class="staffm">${staff(respo,"")}${staff(scribe,"")}</div>`;
+ return `<div style="${gstyle(p.g)}">`+crumbs([["Speed Festival","#vue"],[G.n,"#groupe-"+p.g],[p.name]])+tree(top,cols)+`</div>`}
+function roleHTML(r){const s=st(r.id);const list=arr=>arr.length?`<ul class="redev">${arr.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="empty">Rien pour l'instant</p>`;
  const why=r.why?`<p class="rde">${esc(r.why)}</p>`:`<p class="rde todo">Raison d'être à écrire ensemble</p>`;
- return `<article class="role${r.core?" core":""}"><h3>${esc(r.name)}</h3>${bubbles(r,1)}${why}
- <div class="sec">Avant le Speed</div>${list(r.avant)}<div class="sec">Pendant le Speed</div>${list(r.pendant)}
+ return `<article class="role"><h3 id="sheet-title">${esc(r.name)}</h3>${bubbles(r,1)}${why}
+ <div class="sec">Redevabilités avant le Speed</div>${list(r.avant)}<div class="sec">Redevabilités pendant le Speed</div>${list(r.pendant)}
  <div class="sec">To-do</div><ul class="todo-l">${s.todos.map(x=>`<li class="${x.d?"done":""}"><label><input type="checkbox" data-r="${r.id}" data-t="${x.id}" ${x.d?"checked":""}><span>${esc(x.t)}</span></label><button class="del" data-r="${r.id}" data-del="${x.id}" aria-label="Supprimer">✕</button></li>`).join("")}</ul>
  <form class="add" data-r="${r.id}"><input id="add-${r.id}" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche pour ${esc(r.name)}"><button>Ajouter</button></form>
- ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
- </article>`}
-function coreStrip(p){const row=r=>{const extra=r.avant.filter(t=>t!==BUD).concat(r.pendant);
-  return `<div class="crow"><span class="cname">${esc(r.name)}</span>${bubbles(r)}${extra.length?`<span class="cextra">${extra.map(esc).join(" · ")}</span>`:""}</div>`};
- return `<section class="core" aria-label="Rôles transverses">${p.roles.filter(r=>r.core).map(row).join("")}</section>`}
-function poleView(p){const G=GROUPS[p.g];const pc=prog(p.roles);
- return `<div style="--gbg:${G.bg};--gfg:${G.fg}"><a class="back" href="#vue">← Tous les pôles</a><div class="ph"><h2>${esc(p.name)}</h2><span class="chip" style="background:${G.bg};color:${G.fg}">${esc(G.n)}</span></div>
- <div class="pstat"><span>${p.roles.length-2} rôle${p.roles.length>3?"s":""} + respo et scribe</span><div class="bar"><i style="width:${pc}%"></i></div><b>${pc} %</b></div>
- ${coreStrip(p)}
- <div class="sec2">Rôles du pôle</div><div class="roles">${p.roles.filter(r=>!r.core).map(r=>roleHTML(r,G)).join("")}</div></div>`}
-function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,...r.avant,...r.pendant,...st(r.id).todos.map(x=>x.t)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
+ ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}</article>`}
+function sheetHTML(p,r){return `<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="${gstyle(p.g)}"><button class="x" data-close="1" aria-label="Fermer">✕</button><p class="where"><a href="#groupe-${p.g}">${esc(GROUPS[p.g].n)}</a> › <a href="#pole-${p.id}">${esc(p.name)}</a></p>${roleHTML(r)}</div></div>`}
+function searchView(q){const n=q.toLowerCase();const hits=[];for(const p of POLES)for(const r of p.roles){const txt=[r.name,r.why,p.name,...items(r),...st(r.id).todos.map(x=>x.t),...who(r).map(k=>MEMBRES[k].nom)].join(" ").toLowerCase();if(txt.includes(n))hits.push([p,r])}
  if(!hits.length)return `<p class="empty">Aucun rôle ne correspond à « ${esc(q)} ».</p>`;
- return `<h2 style="font-size:32px;margin-bottom:16px">${hits.length} résultat${hits.length>1?"s":""}</h2><div class="roles">${hits.map(([p,r])=>{const G=GROUPS[p.g];return `<div style="--gbg:${G.bg};--gfg:${G.fg};display:contents">${roleHTML(r,G).replace("</h3>",`</h3><p class="tag" style="margin:2px 0 0">${esc(p.name)}</p>`)}</div>`}).join("")}</div>`}
-const qi=document.getElementById("q");
-function render(){hidePop();const p=view();const q=qi.value.trim();
- document.getElementById("nav").innerHTML=navHTML();
- const m=document.getElementById("main");const f=document.activeElement&&document.activeElement.id;
- m.innerHTML=q?searchView(q):p?poleView(p):overview();
- const act=document.querySelector('nav a[aria-current=true]');const nv=document.getElementById("nav");if(act&&nv.scrollWidth>nv.clientWidth+4)nv.scrollLeft=act.offsetLeft-nv.clientWidth/2+act.offsetWidth/2;
+ return crumbs([["Speed Festival","#vue"],[plural(hits.length,"résultat")]])+`<div class="hits">${hits.map(([p,r])=>roleNode(r).replace('<h3>',`<div class="in">${esc(p.name)}</div><h3>`).replace('class="node n-role"',`class="node n-role" style="${gstyle(p.g)}"`)).join("")}</div>`}
+const qi=document.getElementById("q");const main=document.getElementById("main");const sh=document.getElementById("sheet");
+let lastW=0;
+function render(){hidePop();const R=route();const q=qi.value.trim();document.body.classList.toggle("vert",innerWidth<(R.v==="root"&&!q?1150:761));const f=document.activeElement&&document.activeElement.id;
+ main.innerHTML=q?searchView(q):R.v==="g"?grpView(R.g):R.v==="p"?poleView(R.p):rootView();
+ sh.innerHTML=R.r&&!q?sheetHTML(R.p,R.r):"";document.body.style.overflow=R.r&&!q?"hidden":"";
  if(f&&f.startsWith("add-")){const el=document.getElementById(f);if(el)el.focus()}
- const ln=document.getElementById("local-note");if(ln&&shared)ln.textContent="Les to-do sont partagées avec tous ceux qui ouvrent cette page. Les membres affichés sont un exemple provisoire.";const g=prog(POLES.flatMap(p=>p.roles));document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %"}
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.r)return;const s=st(t.dataset.r);
- if(t.dataset.k){if(t.checked)s.done[t.dataset.k]=true;else delete s.done[t.dataset.k]}
- if(t.dataset.t){const x=s.todos.find(x=>x.id===t.dataset.t);if(x)x.d=t.checked}
- save(t.dataset.r);render()});
+ const g=prog(ALL);document.getElementById("gbar").style.width=g+"%";document.getElementById("gpc").textContent=g+" %";lastW=innerWidth}
+function closeSheet(){const R=route();if(R.r)location.hash="pole-"+R.p.id}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.r||!t.dataset.t)return;const s=st(t.dataset.r);const x=s.todos.find(x=>x.id===t.dataset.t);if(x)x.d=t.checked;save(t.dataset.r);render()});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;const id=f.dataset.r;const inp=f.querySelector("input");const v=inp.value.trim();if(!v)return;
  st(id).todos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,d:false,at:new Date().toLocaleDateString("fr-FR")});inp.value="";save(id);render();const el=document.getElementById("add-"+id);if(el)el.focus()});
 const pop=document.getElementById("pop");
 function hidePop(){pop.hidden=true;pop.dataset.m=""}
 function showPop(b){const k=b.dataset.m;const m=MEMBRES[k];if(!m)return;if(pop.dataset.m===k&&!pop.hidden){hidePop();return}
- const roles=[];for(const p of POLES)for(const r of p.roles)if(who(r).includes(k))roles.push(r.name+" ("+p.name+")");
- pop.innerHTML=`<b>${esc(m.nom)}</b><span>${roles.length} rôle${roles.length>1?"s":""} : ${roles.map(esc).join(", ")}</span>`;
+ const rs=[];for(const p of POLES)for(const r of p.roles)if(who(r).includes(k))rs.push(r.name+" ("+p.name+")");
+ pop.innerHTML=`<b>${esc(m.nom)}</b><span>${plural(rs.length,"rôle")} : ${rs.map(esc).join(", ")}</span>`;
  pop.hidden=false;pop.dataset.m=k;const rc=b.getBoundingClientRect();const w=pop.offsetWidth;
  pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+"px";
  const below=rc.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?rc.bottom+8:rc.top-8-pop.offsetHeight)+"px"}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop();const g=e.target.closest&&e.target.closest(".pole[data-go]");if(g&&e.target===g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.click()}});
-window.addEventListener("scroll",hidePop,{passive:true});
+function activate(el){if(el.dataset.role)location.hash="role-"+el.dataset.role;else if(el.dataset.href){qi.value="";location.hash=el.dataset.href.slice(1)}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!pop.hidden)hidePop();else closeSheet();return}
+ const n=e.target.closest&&e.target.closest(".node[data-href],.node[data-role]");if(n&&e.target===n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();activate(n)}});
+document.addEventListener("scroll",hidePop,{passive:true,capture:true});
 document.addEventListener("click",e=>{const bb=e.target.closest(".bub");if(bb){e.preventDefault();e.stopPropagation();showPop(bb);return}if(!e.target.closest("#pop"))hidePop();
- const b=e.target.closest("[data-go],[data-del]");if(!b)return;
- if(b.dataset.go){qi.value="";location.hash="pole-"+b.dataset.go;window.scrollTo(0,0);return}
- const s=st(b.dataset.r);s.todos=s.todos.filter(x=>x.id!==b.dataset.del);save(b.dataset.r);render()});
+ if(e.target.dataset&&e.target.dataset.close){closeSheet();return}
+ const d=e.target.closest("[data-del]");if(d){const s=st(d.dataset.r);s.todos=s.todos.filter(x=>x.id!==d.dataset.del);save(d.dataset.r);render();return}
+ const n=e.target.closest(".node[data-href],.node[data-role]");if(n)activate(n)});
 qi.addEventListener("input",render);
-window.addEventListener("hashchange",()=>{qi.value="";render()});
+let prevPole="";
+window.addEventListener("hashchange",()=>{const R=route();const pk=R.v+(R.p?R.p.id:"")+(R.g||"");if(!R.r&&pk!==prevPole)window.scrollTo(0,0);prevPole=pk;render()});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{render()},150)});
 render();
-(async()=>{try{if(!window.claude||!window.claude.use)return;db=await window.claude.use("db");if(!db)return;shared=true;render();
+(async()=>{try{if(!window.claude||!window.claude.use)return;db=await window.claude.use("db");if(!db)return;shared=true;
  db.collection("roles").onSnapshot(snap=>{const docs=snap&&snap.docs?snap.docs:Array.isArray(snap)?snap:[];
   for(const d of docs){const data=typeof d.data==="function"?d.data():(d.data||d);const id=d.id;if(id&&data)S[id]={done:data.done||{},todos:Array.isArray(data.todos)?data.todos:[]}}
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  if(!(document.activeElement&&document.activeElement.id&&document.activeElement.id.startsWith("add-")&&document.activeElement.value))render()})}catch(e){db=null}})();
+  const a=document.activeElement;if(!(a&&a.id&&a.id.startsWith("add-")&&a.value))render()})}catch(e){db=null}})();
 }
 </script>
 </body>

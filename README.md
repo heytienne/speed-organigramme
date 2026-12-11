@@ -1,6 +1,8 @@
 # Organigramme du Speed Festival
 
-Outil de visualisation de l'organisation interne du Speed Festival (V1).
+Outil de visualisation de l'organisation interne du Speed Festival (V1), présenté en organigramme.
+
+Navigation de branche en branche : Speed Festival › groupe thématique › pôle › fiche d'un rôle. Chaque niveau a sa propre adresse (`#groupe-…`, `#pole-…`, `#role-…`), on peut donc partager le lien d'une branche.
 
 - Les pôles, regroupés par thème (couleurs reprises du tableau « Rôles et redevabilités - STAFF Speed »)
 - Respo du pôle et Scribe du pôle en bandeau compact (qui s'en occupe + redevabilités spécifiques)
