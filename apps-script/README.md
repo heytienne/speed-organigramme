@@ -40,3 +40,9 @@ Ensuite, le tableau est la référence : toute modification faite dans le Sheet 
 Si tu as déjà installé une version précédente du script : remplace simplement le code. L'onglet Deadlines se crée tout seul au premier ajout de deadline.
 
 Après une modification du script, il faut refaire *Déployer › Gérer les déploiements › Modifier › Nouvelle version* pour que l'URL serve la nouvelle version.
+
+## Inscriptions et back-office (11 décembre)
+
+- **S'inscrire** : le bouton sur chaque rôle écrit le prénom dans la première case libre des colonnes Membres (F à H). Un rôle a 3 places au maximum. Il faut le code d'équipe.
+- **Back-office** (`#admin`, lien en bas de l'accueil) : ajoute une propriété de script **CODE_ADMIN** (Paramètres du projet › Propriétés du script), différente de CODE. Le back-office ne s'ouvre qu'avec ce code. Attention : les données affichées (deadlines, inscrits) restent lisibles par toute personne qui a le lien de l'organigramme, le code protège l'accès aux vues du back-office, pas les données elles-mêmes.
+- **remiseAZeroDeadlines()** : à lancer une fois à la main (menu Exécuter). Supprime toutes les lignes de l'onglet Deadlines et ajoute « Speed Festival » au 27/08/2027 pour le Bureau et comité de pilotage. Irréversible : fais une copie de l'onglet avant si besoin.

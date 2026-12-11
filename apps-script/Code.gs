@@ -31,6 +31,11 @@ function doPost(e) {
 function doPost_(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'Requête illisible' }); }
+  if (b.action === 'admin') {
+    const ca = PropertiesService.getScriptProperties().getProperty('CODE_ADMIN');
+    if (!ca) return json_({ ok: false, error: "Le code back-office n'est pas encore défini (propriété CODE_ADMIN du script)" });
+    return json_({ ok: b.codeAdmin === ca, error: b.codeAdmin === ca ? '' : 'Code back-office incorrect' });
+  }
   const code = PropertiesService.getScriptProperties().getProperty('CODE');
   if (code && b.code !== code) return json_({ ok: false, error: "Code d'équipe incorrect" });
   const lock = LockService.getScriptLock();
@@ -66,6 +71,17 @@ function doPost_(e) {
         lignes.splice(i, 1);
       }
       cell.setValue(lignes.join('\n'));
+    } else if (b.action === 'join') {
+      // Inscription : ajoute le prénom dans la première case Membres libre (F à H)
+      const r = verifLigne_(sh, b);
+      if (typeof r === 'string') return json_({ ok: false, error: r });
+      const nom = String(b.nom || '').trim().slice(0, 40);
+      if (!nom) return json_({ ok: false, error: 'Prénom obligatoire' });
+      const cases = sh.getRange(r, COL.m1, 1, 3).getValues()[0].map((x) => String(x || '').trim());
+      if (cases.some((x) => x.toLowerCase() === nom.toLowerCase())) return json_({ ok: false, error: nom + ' est déjà inscrit·e sur ce rôle' });
+      const libre = cases.indexOf('');
+      if (libre < 0) return json_({ ok: false, error: 'Rôle complet (3 personnes maximum)' });
+      sh.getRange(r, COL.m1 + libre).setValue(nom);
     } else if (b.action === 'addDeadline') {
       const pole = String(b.pole || '').trim(), titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
       if (!pole || !titre || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json_({ ok: false, error: 'Pôle, date et intitulé obligatoires' });
@@ -236,4 +252,16 @@ function miseEnPlace() {
   const liste = SpreadsheetApp.newDataValidation()
     .requireValueInList(['Bureau et comité de pilotage'].concat(POLES.map((p) => p[1])), true).setAllowInvalid(true).build();
   sh.getRange(2, COL.pole, sh.getLastRow() - 1, 1).setDataValidation(liste);
+}
+
+/**
+ * À lancer UNE fois à la main (menu Exécuter) : supprime toutes les deadlines
+ * de l'onglet « Deadlines » et ajoute la deadline « Speed Festival » du 27/08/2027
+ * pour le Bureau et comité de pilotage.
+ */
+function remiseAZeroDeadlines() {
+  const sd = feuilleDeadlines_();
+  const n = sd.getLastRow();
+  if (n > 1) sd.deleteRows(2, n - 1);
+  sd.appendRow(['Bureau et comité de pilotage', new Date(2027, 7, 27), 'Speed Festival', '', Utilities.getUuid().slice(0, 8), '']);
 }
