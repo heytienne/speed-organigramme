@@ -31,7 +31,7 @@ header h1{font-size:clamp(30px,4.6vw,52px);margin:0}
 main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 /* tree */
 .tree{display:flex;flex-direction:column;align-items:center}
-.boss{background:#111;color:#fff;border:0;border-radius:10px;padding:16px 40px;font-size:clamp(22px,2.6vw,30px);cursor:pointer;text-align:center}
+.boss{background:#a78bfa;color:#111;border:2px solid #111;border-radius:10px;padding:16px 40px;font-size:clamp(22px,2.6vw,30px);cursor:pointer;text-align:center}
 .boss small{display:block;font:500 13px/1.4 Inter,sans-serif;text-transform:none;letter-spacing:0;opacity:.75;margin-top:4px}
 .kids{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap);width:100%;margin-top:var(--drop);padding-top:var(--drop)}
 .kids::before{content:"";position:absolute;top:0;left:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);right:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);border-top:2px solid var(--wire)}
@@ -63,7 +63,7 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 .crumbs a:hover{text-decoration:underline}
 .crumbs b{color:var(--ink)}
 .pnode{background:var(--fc);color:#111;border:2px solid #111;border-radius:12px;padding:14px 26px;text-align:center;min-width:260px}
-.pnode.boss2{background:#111;color:#fff}
+.pnode.boss2{background:#a78bfa;color:#111}
 .pnode .fam-l{font-size:13px;font-weight:700;opacity:.75}
 .pnode h2{font-size:clamp(30px,4.4vw,46px);margin:2px 0}
 .pnode .cnt{font-size:14px;font-weight:600}
@@ -434,7 +434,7 @@ const getCode=()=>{try{return localStorage.getItem(LSC)||""}catch(e){return ""}}
 try{const c=JSON.parse(localStorage.getItem(LSD)||"null");if(c&&Array.isArray(c.rows)&&SHEET_API)DATA=c}catch(e){}
 DATA.personnes=PERSONNES;
 const famOf=p=>{const x=DATA.poles.find(q=>q.pole===p);return x?x.famille:""};
-const fc=p=>p===BUREAU?"#111":FAMILLES[famOf(p)]||"#d4d4d8";
+const fc=p=>p===BUREAU?"#a78bfa":FAMILLES[famOf(p)]||"#d4d4d8";
 const rolesOf=p=>DATA.rows.filter(r=>r.pole===p);
 const ini=n=>{const w=n.trim().split(/[\s-]+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
