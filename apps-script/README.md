@@ -54,3 +54,9 @@ Après une modification du script, il faut refaire *Déployer › Gérer les dé
 - Inscriptions sans limite : tous les prénoms d'un rôle sont rangés dans la colonne F, séparés par des virgules (les colonnes G et H sont vidées au premier changement).
 - Chaque action (inscription, retrait, proposition, deadline, rôle) est ajoutée à l'onglet **Activité** (créé tout seul : Date | Qui | Action | Détail). Le back-office l'affiche dans l'onglet « Activité ».
 - Après avoir recollé `Code.gs` : *Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer* (l'adresse ne change pas).
+
+## Les présidents du monde (11 décembre)
+
+- En haut du pôle Bureau et comité de pilotage : encart doré avec les deux photos, les redevabilités des présidents et un bouton « Devenir président du monde ».
+- Le bouton envoie l'action `president` : le prénom connecté est ajouté à l'onglet **Présidents du monde** (créé tout seul : Date | Prénom) et au fil d'activité. Les candidats ne s'affichent que dans le back-office (onglet Inscriptions et tableau de bord), jamais dans l'organigramme.
+- Les redevabilités de l'encart sont écrites dans `index.html` (constante `PRES_REDEV`).

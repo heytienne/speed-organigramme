@@ -117,6 +117,12 @@ function doPost_(e) {
         sd.getRange(r, 2, 1, 3).setValues([[new Date(d[0], d[1] - 1, d[2]), titre, (b.roles || []).join(', ')]]);
         journal_(b.par, 'a modifié une deadline', titre + ' (' + String(v[r - 1][0]) + ', ' + date + ')');
       }
+    } else if (b.action === 'president') {
+      // « Devenir président du monde » : candidature rangée dans l'onglet Présidents du monde, visible seulement au back-office
+      const nom = String(b.nom || b.par || '').trim().slice(0, 40);
+      const sp = feuillePresidents_();
+      const deja = sp.getDataRange().getValues().slice(1).some((x) => String(x[1]).trim().toLowerCase() === nom.toLowerCase());
+      if (!deja) { sp.appendRow([new Date(), nom]); journal_(nom, 'veut devenir président du monde', 'Bureau et comité de pilotage'); }
     } else if (b.action === 'delDeadline') {
       const sd = feuilleDeadlines_();
       const v = sd.getDataRange().getValues();
@@ -176,7 +182,7 @@ function lireTout_() {
       });
     }
   }
-  return { rows, poles, deadlines, personnes: personnes_(), activite: activite_(), maj: new Date().toISOString() };
+  return { rows, poles, deadlines, personnes: personnes_(), activite: activite_(), presidents: presidents_(), maj: new Date().toISOString() };
 }
 
 function verifLigne_(sh, b) {
@@ -320,4 +326,26 @@ function activite_() {
   const n = Math.min(200, sh.getLastRow() - 1);
   return sh.getRange(sh.getLastRow() - n + 1, 1, n, 4).getValues().reverse()
     .map(([d, qui, action, detail]) => ({ date: d instanceof Date ? d.toISOString() : String(d), qui: String(qui), action: String(action), detail: String(detail) }));
+}
+
+// ----- Présidents du monde -----
+const FEUILLE_PRESIDENTS = 'Présidents du monde'; // Date | Prénom
+
+function feuillePresidents_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(FEUILLE_PRESIDENTS);
+  if (!sh) {
+    sh = ss.insertSheet(FEUILLE_PRESIDENTS);
+    sh.getRange(1, 1, 1, 2).setValues([['Date', 'Prénom']]).setFontWeight('bold');
+    sh.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
+  }
+  return sh;
+}
+
+function presidents_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FEUILLE_PRESIDENTS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues()
+    .filter((r) => String(r[1]).trim())
+    .map(([d, nom]) => ({ date: d instanceof Date ? d.toISOString() : String(d), nom: String(nom).trim() }));
 }
