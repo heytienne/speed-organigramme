@@ -205,6 +205,19 @@ main{padding:10px max(3vw,16px) 50px;max-width:1320px;margin:0 auto}
 #pop b{font-size:16px}#pop span{opacity:.8}
 @media(max-width:640px){.split,.form .two{grid-template-columns:1fr}.sync{margin-left:0;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Avant / pendant : frise vers le jour J (choix d'Etienne, 11 déc.) */
+.ph{display:none}
+.split{display:block!important;position:relative;padding-left:22px;margin-top:4px}
+.split::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;border-left:2px dashed var(--wire)}
+.half{border-radius:0!important;background:transparent!important;border-top:0!important;padding:4px 0 10px!important;position:relative}
+.half::before{content:"";position:absolute;left:-21px;top:6px;width:14px;height:14px;border-radius:50%;border:2px solid #111;background:var(--bg)}
+.half.p::before{background:var(--fc)}
+.half h4{color:var(--ink)!important;text-transform:uppercase;letter-spacing:.05em;font-size:12px;margin-bottom:6px}
+.half.p h4{display:table;background:var(--fc);color:#111!important;padding:1px 8px;border-radius:5px;border:1.5px solid #111}
+.half li::before{background:var(--ink)!important;opacity:.5!important}
+.half .radd{color:var(--ink)!important}
+.half .none{display:inline-block}
+.form .two textarea{border-color:var(--line)!important}
 </style>
 </head>
 <body>
@@ -253,7 +266,7 @@ function roleCard(r){const a=r.avant.length,p=r.pendant.length;const ph=ui.phase
   +(SHEET_API?(ui.radd===key+"|"+ph?`<form class="rform" data-rk="${esc(key)}" data-ph="${ph}"><input id="ra-${esc(key)}-${ph}" placeholder="Nouvelle redevabilité" aria-label="Nouvelle redevabilité ${ph} le Speed" maxlength="200"><button ${ui.busy?"disabled":""}>OK</button></form>`:`<button class="radd" data-ra="${esc(key)}" data-ph="${ph}">+ Ajouter</button>`):"");
  return `<article class="role${hide?" hide":""}"><div class="rh"><h3>${esc(r.role)}</h3>${a?'<span class="ph a">Avant</span>':""}${p?'<span class="ph p">Pendant</span>':""}${bubbles(r)}</div>
  ${r.why?`<p class="why">${esc(r.why)}</p>`:`<p class="why todo">Raison d'être à écrire ensemble</p>`}
- <div class="split${ph!=="tous"?" ph-"+ph:""}"><div class="half a"${ph==="pendant"?' style="opacity:.35"':""}><h4>Avant le Speed</h4>${list(r.avant,"Rien avant","avant")}</div><div class="half p"${ph==="avant"?' style="opacity:.35"':""}><h4>Pendant le Speed</h4>${list(r.pendant,"Rien pendant","pendant")}</div></div>
+ <div class="split${ph!=="tous"?" ph-"+ph:""}"><div class="half a"${ph==="pendant"?' style="opacity:.35"':""}><h4>Avant le Speed</h4>${list(r.avant,"Rien avant","avant")}</div><div class="half p"${ph==="avant"?' style="opacity:.35"':""}><h4>Jour J · pendant le Speed</h4>${list(r.pendant,"Rien pendant","pendant")}</div></div>
  ${r.ext?`<p class="ext"><b>Ressource externe :</b> ${esc(r.ext)}</p>`:""}
  ${SHEET_API?`<button class="del" data-del="${esc(key)}" aria-label="Supprimer le rôle ${esc(r.role)}">🗑</button>`:""}
  ${conf?`<div class="confirm">Supprimer « ${esc(r.role)} » du Google Sheet ?<button class="btn red" data-ok="${esc(key)}" ${ui.busy?"disabled":""}>Supprimer</button><button class="btn ghost" data-cancel="1">Annuler</button></div>`:""}</article>`}
