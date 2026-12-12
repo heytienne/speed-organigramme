@@ -46,7 +46,8 @@ function doPost_(e) {
       const role = String(b.role || '').trim(), pole = String(b.pole || '').trim();
       if (!role || !pole) return json_({ ok: false, error: 'Nom du rôle et pôle obligatoires' });
       const m = membres_(b.membres || []);
-      const ligne = [role, pole, b.why || '', (b.avant || []).join('\n'), (b.pendant || []).join('\n'), m.join(', '), '', '', b.ext || ''];
+      const ligne = [role, pole, b.why || '', (b.avant || []).join('\n'), (b.pendant || []).join('\n'), m[0] || '', m[1] || '', m[2] || '', b.ext || ''];
+      m.slice(3).forEach((x) => feuilleInscriptions_().appendRow([pole, role, x, new Date()]));
       const vals = sh.getDataRange().getValues();
       let dernier = 0;
       for (let i = 1; i < vals.length; i++) if (String(vals[i][COL.pole - 1]).trim() === pole) dernier = i + 1;
@@ -81,16 +82,31 @@ function doPost_(e) {
       if (typeof r === 'string') return json_({ ok: false, error: r });
       const nom = String(b.nom || '').trim().slice(0, 40);
       if (!nom) return json_({ ok: false, error: 'Prénom obligatoire' });
-      const liste = membres_(sh.getRange(r, COL.m1, 1, 3).getValues()[0]);
-      const i = liste.findIndex((x) => x.toLowerCase() === nom.toLowerCase());
+      // Un prénom par case (F, G, H) pour respecter les listes déroulantes du tableau ;
+      // au-delà de 3 inscrits (ou si la case refuse le prénom), il va dans l'onglet Inscriptions.
+      const role = String(b.role).trim(), pole = String(b.pole).trim();
+      const eq = (x) => String(x || '').trim().toLowerCase() === nom.toLowerCase();
+      const cases = sh.getRange(r, COL.m1, 1, 3).getValues()[0].map((x) => String(x || '').trim());
+      const si = feuilleInscriptions_();
+      const extra = si.getDataRange().getValues();
+      const ie = extra.findIndex((x, k) => k > 0 && String(x[0]).trim() === pole && String(x[1]).trim() === role && eq(x[2]));
+      const ic = cases.findIndex((c) => membres_([c]).some(eq));
       if (b.action === 'join') {
-        if (i >= 0) return json_({ ok: false, error: nom + ' est déjà inscrit·e sur ce rôle' });
-        liste.push(nom);
+        if (ic >= 0 || ie > 0) return json_({ ok: false, error: nom + ' est déjà inscrit·e sur ce rôle' });
+        let fait = false;
+        const libre = cases.indexOf('');
+        if (libre >= 0) {
+          try { sh.getRange(r, COL.m1 + libre).setValue(nom); SpreadsheetApp.flush(); fait = true; }
+          catch (err) { sh.getRange(r, COL.m1 + libre).clearContent(); }
+        }
+        if (!fait) si.appendRow([pole, role, nom, new Date()]);
       } else {
-        if (i < 0) return json_({ ok: false, error: nom + " n'est pas inscrit·e sur ce rôle" });
-        liste.splice(i, 1);
+        if (ic >= 0) {
+          const reste = membres_([cases[ic]]).filter((x) => !eq(x));
+          sh.getRange(r, COL.m1 + ic).setValue(reste.join(', '));
+        } else if (ie > 0) si.deleteRow(ie + 1);
+        else return json_({ ok: false, error: nom + " n'est pas inscrit·e sur ce rôle" });
       }
-      sh.getRange(r, COL.m1, 1, 3).setValues([[liste.join(', '), '', '']]);
       journal_(nom, b.action === 'join' ? "s'est inscrit·e" : "s'est retiré·e", b.role + ' (' + b.pole + ')');
     } else if (b.action === 'addDeadline') {
       const pole = String(b.pole || '').trim(), titre = String(b.titre || '').trim(), date = String(b.date || '').trim();
@@ -143,6 +159,7 @@ function doPost_(e) {
 
 function lireTout_() {
   const lignes = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(String);
+  const ext = inscriptionsSupp_();
   const vals = feuille_(FEUILLE_ROLES).getDataRange().getValues();
   const rows = [];
   for (let i = 1; i < vals.length; i++) {
@@ -153,7 +170,7 @@ function lireTout_() {
       row: i + 1, role, pole,
       why: String(v[COL.why - 1] || '').trim(),
       avant: lignes(v[COL.avant - 1]), pendant: lignes(v[COL.pendant - 1]),
-      membres: membres_([v[COL.m1 - 1], v[COL.m2 - 1], v[COL.m3 - 1]]),
+      membres: membres_([v[COL.m1 - 1], v[COL.m2 - 1], v[COL.m3 - 1]].concat(ext[pole + '|' + role] || [])),
       ext: String(v[COL.ext - 1] || '').trim(),
     });
   }
@@ -188,10 +205,15 @@ function lireTout_() {
 function verifLigne_(sh, b) {
   const r = Number(b.row);
   if (!(r > 1)) return 'Ligne invalide';
+  const role = String(b.role || '').trim(), pole = String(b.pole || '').trim();
   const v = sh.getRange(r, 1, 1, 2).getValues()[0];
-  if (String(v[0]).trim() !== String(b.role).trim() || String(v[1]).trim() !== String(b.pole).trim())
-    return 'Le tableau a changé entre-temps, recharge la page';
-  return r;
+  if (String(v[0]).trim() === role && String(v[1]).trim() === pole) return r;
+  // Le tableau a bougé (rôle ajouté ou supprimé entre-temps) : on retrouve la ligne par son nom
+  const all = sh.getDataRange().getValues();
+  const found = [];
+  for (let i = 1; i < all.length; i++) if (String(all[i][0]).trim() === role && String(all[i][1]).trim() === pole) found.push(i + 1);
+  if (found.length === 1) return found[0];
+  return 'Le tableau a changé entre-temps, recharge la page';
 }
 
 function feuilleDeadlines_() {
@@ -348,4 +370,29 @@ function presidents_() {
   return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues()
     .filter((r) => String(r[1]).trim())
     .map(([d, nom]) => ({ date: d instanceof Date ? d.toISOString() : String(d), nom: String(nom).trim() }));
+}
+
+// ----- Inscriptions au-delà de 3 par rôle -----
+const FEUILLE_INSCRIPTIONS = 'Inscriptions'; // Pôle | Rôle | Prénom | Date
+
+function feuilleInscriptions_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(FEUILLE_INSCRIPTIONS);
+  if (!sh) {
+    sh = ss.insertSheet(FEUILLE_INSCRIPTIONS);
+    sh.getRange(1, 1, 1, 4).setValues([['Pôle', 'Rôle', 'Prénom', 'Date']]).setFontWeight('bold');
+    sh.getRange('D:D').setNumberFormat('dd/mm/yyyy hh:mm');
+  }
+  return sh;
+}
+
+function inscriptionsSupp_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FEUILLE_INSCRIPTIONS);
+  const out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(([pole, role, nom]) => {
+    const k = String(pole).trim() + '|' + String(role).trim();
+    if (String(nom).trim()) (out[k] = out[k] || []).push(String(nom).trim());
+  });
+  return out;
 }

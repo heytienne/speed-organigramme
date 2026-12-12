@@ -51,7 +51,7 @@ Après une modification du script, il faut refaire *Déployer › Gérer les dé
 
 - À l'ouverture, l'appli demande « Je me connecte en tant que ». La liste des 23 prénoms est écrite dans `index.html` (constante `PERSONNES`, à compléter à la fin pour garder les couleurs). On peut aussi taper un prénom absent de la liste. L'ordre de la liste fixe la couleur de chaque prénom.
 - Plus de code d'équipe : toute modification est une proposition signée. Une redevabilité ajoutée est enregistrée avec « (proposé par Prénom) » à la fin du texte.
-- Inscriptions sans limite : tous les prénoms d'un rôle sont rangés dans la colonne F, séparés par des virgules (les colonnes G et H sont vidées au premier changement).
+- Inscriptions sans limite : un prénom par case (F, G, H, compatible avec les listes déroulantes). Au-delà de 3 inscrits, ou si une case refuse le prénom, il va dans l'onglet **Inscriptions** (Pôle | Rôle | Prénom | Date, créé tout seul). Si le tableau a bougé entre-temps, le rôle est retrouvé par son nom.
 - Chaque action (inscription, retrait, proposition, deadline, rôle) est ajoutée à l'onglet **Activité** (créé tout seul : Date | Qui | Action | Détail). Le back-office l'affiche dans l'onglet « Activité ».
 - Après avoir recollé `Code.gs` : *Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer* (l'adresse ne change pas).
 
