@@ -396,3 +396,90 @@ function inscriptionsSupp_() {
   });
   return out;
 }
+
+// ----- Réorganisation de la commission Technique (demandée le 14 décembre) -----
+// À lancer UNE fois depuis l'éditeur : menu déroulant des fonctions › reorgTechnique › Exécuter.
+// Relancer ne crée pas de doublons.
+function reorgTechnique() {
+  const ss = SpreadsheetApp.getActive();
+  const sh = feuille_(FEUILLE_ROLES);
+  const n = (x) => String(x || '').trim();
+  const lire = () => sh.getDataRange().getValues();
+  const lignes = (role, pole) => { const v = lire(); const out = []; for (let i = 1; i < v.length; i++) if (n(v[i][0]) === role && (!pole || n(v[i][1]) === pole)) out.push(i + 1); return out; };
+  const derniereTechnique = () => { const v = lire(); let d = 0; for (let i = 1; i < v.length; i++) if (['Technique', 'Lieu', 'Logistique', 'Chantier'].includes(n(v[i][1]))) d = i + 1; return d || v.length; };
+  const ajouter = (role, pole, why, avant, pendant) => {
+    if (lignes(role, pole).length) return;
+    const at = derniereTechnique();
+    sh.insertRowAfter(at);
+    sh.getRange(at + 1, 1, 1, 9).setValues([[role, pole, why || '', (avant || []).join('\n'), (pendant || []).join('\n'), '', '', '', '']]);
+  };
+  const copier = (role, de, vers) => {
+    if (lignes(role, vers).length) return;
+    const src = lignes(role, de)[0]; if (!src) return;
+    const v = sh.getRange(src, 1, 1, 9).getValues()[0];
+    ajouter(role, vers, v[2], String(v[3] || '').split('\n').filter(String), String(v[4] || '').split('\n').filter(String));
+  };
+  const deplacer = (role, vers) => lignes(role).forEach((r) => { if (['Technique et lieu', 'Logistique sur place', 'Technique', 'Logistique', 'Déchets', 'Lieu', 'Chantier'].includes(n(sh.getRange(r, 2).getValue()))) sh.getRange(r, 2).setValue(vers); });
+
+  // 1. Pôles renommés
+  const v0 = lire();
+  for (let i = 1; i < v0.length; i++) {
+    const p = n(v0[i][1]);
+    if (p === 'Technique et lieu') sh.getRange(i + 1, 2).setValue('Technique');
+    if (p === 'Logistique sur place') sh.getRange(i + 1, 2).setValue('Logistique');
+  }
+  // 2. Suppressions : rôle Régisseur, pôle Déchets (sauf le rôle Déchets qui part dans Lieu)
+  lignes('Régisseur').reverse().forEach((r) => sh.deleteRow(r));
+  deplacer('Déchets', 'Lieu');
+  { const v = lire(); for (let i = v.length - 1; i >= 1; i--) if (n(v[i][1]) === 'Déchets') sh.deleteRow(i + 1); }
+  // 3. Pôle Technique : Entrée + Technique scènes (remplace Main Stage et Boiler Vroom)
+  ajouter('Technique scènes', 'Technique', 'Des scènes qui sonnent et qui tiennent', ['Faire le lien avec Peps Sono pour les scènes', 'Construire le dossier technique des scènes'], []);
+  // 4. Pôle Lieu
+  deplacer('Signalétique', 'Lieu'); deplacer('Barrières', 'Lieu');
+  copier('Responsable production', 'Logistique', 'Lieu');
+  copier('Entrée', 'Technique', 'Lieu');
+  ajouter('WC', 'Lieu', '', [], ["S'assurer de l'entretien des WC"]);
+  // 5. Pôle Logistique
+  deplacer('Electricien', 'Logistique'); deplacer('Aquaman', 'Logistique');
+  // 6. Pôle Chantier
+  ['Chef montage', 'Chef démontage', 'Respo vie de camp', 'Restaurateur semaine'].forEach((r) => deplacer(r, 'Chantier'));
+  ['Respo du pôle', 'Scribe du pôle'].forEach((r) => { ajouter(r, 'Lieu'); ajouter(r, 'Chantier'); });
+
+  // 7. Onglet Pôles : la famille Technique devient Technique, Lieu, Logistique, Chantier, Conformité réglementaire, Déco
+  const sp = ss.getSheetByName(FEUILLE_POLES);
+  const pv = sp.getDataRange().getValues();
+  const avantTech = [], apresTech = [];
+  let vu = false;
+  pv.slice(1).forEach((x) => { if (n(x[0]) === 'Technique') vu = true; else (vu ? apresTech : avantTech).push(x); });
+  const tech = [['Technique', 'Technique', ''], ['Technique', 'Lieu', 'oui'], ['Technique', 'Logistique', 'oui'], ['Technique', 'Chantier', 'oui'], ['Technique', 'Conformité réglementaire', 'oui'], ['Technique', 'Déco', '']];
+  const toutes = avantTech.concat(tech, apresTech).map((x) => [x[0], x[1], x[2] || '']);
+  sp.getRange(2, 1, Math.max(pv.length - 1, 1), 3).clearContent();
+  sp.getRange(2, 1, toutes.length, 3).setValues(toutes);
+
+  // 8. Écriture inclusive des rôles (tout l'organigramme)
+  const INCL = {
+    'Programmateur': 'Programmateur·rice', 'Hôte': 'Hôte·sse', 'Instagrameur': 'Instagrameur·euse', 'Barman': 'Barman·maid',
+    'Fournisseur': 'Fournisseur·euse', 'Restaurateur': 'Restaurateur·rice', 'Aquaman': 'Aquaman·woman', 'Electricien': 'Électricien·ne',
+    'Officier règlementaire': 'Officier·ère réglementaire', 'Voiturier': 'Voiturier·ère', 'Chef montage': 'Chef·fe montage',
+    'Chef démontage': 'Chef·fe démontage', 'Chef déco': 'Chef·fe déco', 'Restaurateur semaine': 'Restaurateur·rice semaine',
+    'Communiquant': 'Communiquant·e', 'Trésorier': 'Trésorier·ère',
+  };
+  const PREN = { 'Technique et lieu': 'Technique', 'Logistique sur place': 'Logistique' };
+  { const v = lire(); for (let i = 1; i < v.length; i++) if (INCL[n(v[i][0])]) sh.getRange(i + 1, 1).setValue(INCL[n(v[i][0])]); }
+  // Deadlines et onglet Inscriptions suivent les nouveaux noms
+  const sd = ss.getSheetByName(FEUILLE_DEADLINES);
+  if (sd && sd.getLastRow() > 1) {
+    const dv = sd.getRange(2, 1, sd.getLastRow() - 1, 4).getValues();
+    dv.forEach((x, i) => {
+      const p = PREN[n(x[0])] || n(x[0]);
+      const roles = String(x[3] || '').split(',').map(n).filter(String).map((r) => INCL[r] || r).join(', ');
+      sd.getRange(i + 2, 1).setValue(p); sd.getRange(i + 2, 4).setValue(roles);
+    });
+  }
+  const si = ss.getSheetByName(FEUILLE_INSCRIPTIONS);
+  if (si && si.getLastRow() > 1) {
+    const iv = si.getRange(2, 1, si.getLastRow() - 1, 2).getValues();
+    iv.forEach((x, i) => si.getRange(i + 2, 1, 1, 2).setValues([[PREN[n(x[0])] || n(x[0]), INCL[n(x[1])] || n(x[1])]]));
+  }
+  journal_('Etienne', 'a réorganisé la commission Technique', 'Pôles Technique, Lieu, Logistique, Chantier ; rôles en écriture inclusive');
+}

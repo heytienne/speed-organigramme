@@ -60,3 +60,10 @@ Après une modification du script, il faut refaire *Déployer › Gérer les dé
 - En haut du pôle Bureau et comité de pilotage : encart doré avec les deux photos, les redevabilités des présidents et un bouton « Devenir président du monde ».
 - Le bouton envoie l'action `president` : le prénom connecté est ajouté à l'onglet **Présidents du monde** (créé tout seul : Date | Prénom) et au fil d'activité. Les candidats ne s'affichent que dans le back-office (onglet Inscriptions et tableau de bord), jamais dans l'organigramme.
 - Les redevabilités de l'encart sont écrites dans `index.html` (constante `PRES_REDEV`).
+
+## Réorganisation de la commission Technique (14 décembre)
+
+Fonction `reorgTechnique()` à lancer une fois depuis l'éditeur Apps Script (relancer ne crée pas de doublons) :
+- pôles Technique (ex-Technique et lieu), Lieu, Logistique (ex-Logistique sur place), Chantier ; pôle Déchets et rôle Régisseur supprimés ;
+- Technique : Entrée, Technique scènes · Lieu : Responsable production, Déchets, Barrières, Signalétique, Entrée, WC · Logistique : Responsable production, Électricien·ne, Aquaman·woman, Voiturier·ère · Chantier : Chef·fe montage, Chef·fe démontage, Respo vie de camp, Restaurateur·rice semaine ;
+- tous les rôles en écriture inclusive (Deadlines et onglet Inscriptions suivent).
